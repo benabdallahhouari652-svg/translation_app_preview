@@ -4,8 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#059669">
+  <meta name="description" content="منصة الترجمة والتواصل دي زاد: ترجمة فورية بالصوت والنص من وإلى العربية واللهجة الجزائرية، ماسح OCR للكتب والمذكرات، نطق آلي بلغات أهل البلد، وتطبيق PWA قابل للتثبيت — من تطوير بن عبد الله الهواري.">
   <title>الترجمة والتواصل دي زاد 🇩🇿 | المؤسس والمطور بن عبد الله الهواري</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="assets/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
     * {
@@ -43,6 +49,22 @@
       background: linear-gradient(90deg, transparent, #10b981, #34d399, transparent);
       box-shadow: 0 0 12px #10b981;
       animation: scan-line 2s infinite ease-in-out;
+      z-index: 5;
+    }
+    .select-dark {
+      background: #0f172a;
+      color: #6ee7b7;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      cursor: pointer;
+      outline: none;
+    }
+    .select-dark:focus {
+      border-color: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15);
     }
     @media print {
       body * {
@@ -67,7 +89,7 @@
   <!-- Master Header: الترجمة والتواصل دي زاد DZ 🇩🇿 -->
   <header class="border-b border-emerald-500/20 bg-slate-950/90 backdrop-blur-xl sticky top-0 z-50 px-4 lg:px-8 py-3 shadow-2xl">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      
+
       <!-- Brand -->
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-700 via-emerald-500 to-white flex items-center justify-center shadow-lg shadow-emerald-500/25 border-2 border-emerald-400 relative overflow-hidden group shrink-0">
@@ -85,7 +107,7 @@
 
       <!-- Actions & PWA Install -->
       <div class="flex items-center gap-2.5">
-        
+
         <!-- Direct File Download Button -->
         <button onclick="downloadAppFile()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 text-xs font-black shadow-lg shadow-amber-400/30 transition active:scale-95 flex items-center gap-1.5 border border-amber-300/60 ring-2 ring-amber-400/20">
           <span class="text-sm">📥</span> اضغط لتحميل الملف لجهازك
@@ -122,7 +144,7 @@
   <!-- Main Navigation Tabs -->
   <div class="max-w-7xl mx-auto w-full px-4 pt-5">
     <div class="flex gap-2 p-1.5 bg-slate-900/85 rounded-2xl border border-white/10 backdrop-blur-md overflow-x-auto custom-scrollbar">
-      
+
       <!-- 1. Arab Traveler Voice Abroad + Darija -->
       <button onclick="switchTab('traveler')" id="tab-traveler" class="tab-btn flex-1 min-w-[170px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 text-white shadow-lg shadow-emerald-500/25">
         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -161,7 +183,7 @@
 
     <!-- 1. TAB: ARAB TRAVELER VOICE ABROAD + DARIJA INTELLIGENCE -->
     <section id="section-traveler" class="flex-1 flex flex-col gap-5">
-      
+
       <!-- Country Picker -->
       <div class="bg-gradient-to-r from-slate-900 via-slate-900/90 to-emerald-950/30 border border-emerald-500/30 rounded-3xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -170,11 +192,11 @@
             <h3 class="text-sm font-black text-white flex items-center gap-2">
               اختر الدولة (تحدث بالدارجة أو الفصحى، وسيخرج الصوت بلغة أهل البلد فوراً):
             </h3>
-            <p class="text-xs text-slate-400">نظام ذكي يفهم اللهجة الجزائرية الدارجة ويترجمها وينطقها بلغة الدولة المختارة!</p>
+            <p class="text-xs text-slate-400">نظام يفهم العربية والدارجة الجزائرية ويترجمها وينطقها آليًا بلغة الدولة المختارة!</p>
           </div>
         </div>
 
-        <select id="countrySelect" onchange="handleCountryChange()" class="bg-slate-950 text-emerald-300 font-bold text-sm px-4 py-2.5 rounded-2xl border border-emerald-500/40 focus:outline-none cursor-pointer shadow-lg">
+        <select id="countrySelect" onchange="handleCountryChange()" class="select-dark !text-sm !px-4 !py-2.5 !rounded-2xl">
           <option value="tr" data-lang="tr" data-name="تركيا" data-flag="🇹🇷">🇹🇷 تركيا (التركية - Türkçe)</option>
           <option value="fr" data-lang="fr" data-name="فرنسا" data-flag="🇫🇷">🇫🇷 فرنسا (الفرنسية - Français)</option>
           <option value="es" data-lang="es" data-name="إسبانيا" data-flag="🇪🇸">🇪🇸 إسبانيا (الإسبانية - Español)</option>
@@ -193,7 +215,7 @@
           <span class="text-xs font-black text-emerald-400 flex items-center gap-1.5">
             <span>🇩🇿</span> عبارات بالدارجة الجزائرية للمسافر (اضغط لتجربة فهم الدارجة ونطقها باللغة المحلية):
           </span>
-          <span class="text-[10px] text-slate-400 font-bold">ذكاء لغوي جزائري خاص</span>
+          <span class="text-[10px] text-slate-400 font-bold">يعمل دون اتصال (عبارات محفوظة) وباتصال إنترنت (ترجمة حية)</span>
         </div>
         <div class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1">
           <button onclick="testDarijaPhrase('وين نلقى طاكسي خويا؟')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-500/20 text-slate-200 hover:text-emerald-300 text-xs font-bold border border-white/5 whitespace-nowrap transition">
@@ -224,15 +246,20 @@
               </span>
               <button onclick="document.getElementById('travelerInputText').value=''" class="text-xs text-slate-400 hover:text-rose-400">مسح</button>
             </div>
-            <textarea id="travelerInputText" placeholder="تحدث بالدارجة أو الفصحى عبر الميكروفون بالأسفل أو اكتب هنا..." class="w-full h-32 bg-transparent text-white text-lg resize-none focus:outline-none placeholder:text-slate-500 custom-scrollbar leading-relaxed"></textarea>
+            <textarea id="travelerInputText" placeholder="اضغط الميكروفون وتحدث بالدارجة أو الفصحى، أو اكتب هنا ثم اضغط «ترجم وانطق»..." class="w-full h-32 bg-transparent text-white text-lg resize-none focus:outline-none placeholder:text-slate-500 custom-scrollbar leading-relaxed"></textarea>
+            <div class="mt-2 flex justify-end">
+              <button onclick="translateAndSpeakTraveler()" class="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-black transition">
+                ترجم وانطق 🔊
+              </button>
+            </div>
           </div>
 
           <div class="pt-4 border-t border-white/10 flex flex-col items-center gap-2">
-            <button id="travelerMicBtn" onclick="toggleTravelerMic()" class="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black shadow-2xl shadow-emerald-500/40 flex items-center justify-center transition active:scale-90 relative">
+            <button id="travelerMicBtn" onclick="toggleTravelerMic()" class="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black shadow-2xl shadow-emerald-500/40 flex items-center justify-center transition active:scale-90 relative" aria-label="اضغط للتحدث">
               <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
               <span id="travelerMicPulse" class="hidden absolute inset-0 rounded-full border-4 border-emerald-400 pulse-mic pointer-events-none"></span>
             </button>
-            <span class="text-xs font-bold text-emerald-300">اضغط وتحدث بصوتك</span>
+            <span id="travelerMicLabel" class="text-xs font-bold text-emerald-300">اضغط وتحدث بصوتك</span>
           </div>
         </div>
 
@@ -252,7 +279,7 @@
                 "Affedersiniz, en yakın taksi durağını nerede bulabilirim?"
               </p>
               <div class="text-xs text-amber-300 font-bold bg-amber-950/40 p-2.5 rounded-xl border border-amber-500/20" dir="rtl">
-                النطق بالعربية: <span id="travelerPhonetic" class="text-white mr-1 font-bold">«عَفُو دِيرْسِينِيزْ، أَنْ يَاكِنْ تَاكْسِي دُورَانِي...»</span>
+                <span id="travelerPhonetic" class="text-white font-bold">«نطق آلي مباشر — اضغط زر الاستماع بالأسفل ليسمعه أهل البلد»</span>
               </div>
             </div>
           </div>
@@ -272,17 +299,17 @@
       <div class="bg-slate-900/80 border border-emerald-500/30 rounded-3xl p-6 shadow-2xl flex-1 flex flex-col">
         <div class="text-center max-w-xl mx-auto mb-4">
           <span class="px-3.5 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-            ماسح الكتب والمذكرات الذكي (Camera OCR) 📷 📄
+            ماسح الكتب والمذكرات الذكي — OCR حقيقي داخل المتصفح 📷 📄
           </span>
-          <h2 class="text-xl font-bold text-white mt-2">صوّر صفحة من كتاب أو مذكرة رياضية لترجمتها فوراً</h2>
-          <p class="text-xs text-slate-400 mt-1">التقط صورة بكاميرا الجوال أو ارفع صورة لمستند ورقي، وسيقوم التطبيق باستخراج النص وترجمته بدقة أكاديمية وتكتيكية.</p>
+          <h2 class="text-xl font-bold text-white mt-2">صوّر صفحة من كتاب أو مذكرة رياضية لاستخراج نصها وترجمته فورًا</h2>
+          <p class="text-xs text-slate-400 mt-1">التقط صورة بكاميرا الجوال أو ارفع صورة لمستند ورقي، وسيقوم المتصفح باستخراج النص (عربي/إنجليزي) عبر Tesseract.js ثم ترجمته.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
           <!-- Camera Viewport / Scanner Box -->
           <div class="relative bg-slate-950 rounded-3xl border-2 border-dashed border-emerald-500/40 p-6 flex flex-col items-center justify-center min-h-[300px] overflow-hidden group">
             <div id="scannerLaser" class="hidden scanner-laser"></div>
-            
+
             <div id="scannerPrompt" class="text-center space-y-3">
               <div class="w-16 h-16 rounded-3xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto text-3xl">
                 📷
@@ -291,8 +318,8 @@
                 <h4 class="text-sm font-bold text-white">التقاط أو رفع صورة صفحة الكتاب</h4>
                 <p class="text-xs text-slate-400 mt-1">يدعم مذكرات علوم الرياضة، خطط التكتيك، وكتب التدريب</p>
               </div>
-              <div class="flex gap-2 justify-center pt-2">
-                <button onclick="triggerCameraCapture()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg transition">
+              <div class="flex gap-2 justify-center pt-2 flex-wrap">
+                <button onclick="startOcrCamera()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg transition">
                   تشغيل الكاميرا 📸
                 </button>
                 <button onclick="document.getElementById('docImageInput').click()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-white/10 transition">
@@ -302,27 +329,61 @@
               </div>
             </div>
 
+            <!-- Live Camera Preview -->
+            <video id="ocrVideo" class="hidden w-full rounded-2xl max-h-[280px] object-cover border border-emerald-500/30" autoplay playsinline muted></video>
+            <canvas id="ocrCanvas" class="hidden"></canvas>
+            <button id="capturePhotoBtn" onclick="captureFromCamera()" class="hidden mt-3 px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-lg transition">
+              📸 التقط الصورة الآن
+            </button>
+
             <!-- Preview Scanned Image -->
             <img id="scannedImgPreview" src="" class="hidden w-full h-full object-contain rounded-2xl max-h-[260px]" alt="معاينة المستند">
           </div>
 
           <!-- OCR Extracted & Translated Result -->
-          <div class="flex flex-col bg-slate-900/90 border border-emerald-500/30 rounded-3xl p-6 shadow-2xl justify-between">
+          <div class="flex flex-col bg-slate-900/90 border border-emerald-500/30 rounded-3xl p-6 shadow-2xl justify-between gap-4">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                  <span>📄</span> النص المستخرج من الصورة والمترجم:
+                  <span>📄</span> النص المستخرج من الصورة:
                 </span>
-                <span class="text-[10px] text-slate-400">دقة 99.4%</span>
+                <span id="ocrConfidence" class="text-[10px] text-slate-400">جاهز للمسح</span>
               </div>
+
+              <p id="ocrProgressLabel" class="hidden text-[11px] text-emerald-300 animate-pulse">جاري استخراج النص… 0%</p>
 
               <div id="ocrOutput" class="text-sm leading-relaxed text-slate-200 custom-scrollbar max-h-[220px] overflow-y-auto space-y-2 p-3 bg-slate-950/60 rounded-2xl border border-white/5">
-                <p class="font-bold text-emerald-300">«الفصل الثالث: تحليل الجهد البدني والسرعة المتكررة في كرة القدم الحديثة»</p>
-                <p class="text-xs text-slate-300">«أثبتت القياسات الميدانية أن استعادة الاستشفاء بين التكرارات السريعة يعتمد على كفاءة نقل الأكسجين وعتبة تراكم حمض اللاكتيك، مما يتطلب تقنين الأحمال في فترات المنافسات.»</p>
+                <p class="text-slate-400">لم يتم استخراج أي نص بعد. اضغط «تشغيل الكاميرا» أو ارفع صورة صفحة كتاب/مذكرة، وسيظهر هنا النص الحقيقي المستخرج منها.</p>
               </div>
+
+              <!-- Translate extracted text -->
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="ocrSourceLang" class="select-dark" title="لغة النص الأصلي">
+                  <option value="fr">من: الفرنسية</option>
+                  <option value="en">من: الإنجليزية</option>
+                  <option value="ar">من: العربية</option>
+                  <option value="es">من: الإسبانية</option>
+                  <option value="de">من: الألمانية</option>
+                  <option value="tr">من: التركية</option>
+                </select>
+                <select id="ocrTargetLang" class="select-dark" title="لغة الترجمة">
+                  <option value="ar">إلى: العربية</option>
+                  <option value="en">إلى: الإنجليزية</option>
+                  <option value="fr">إلى: الفرنسية</option>
+                  <option value="es">إلى: الإسبانية</option>
+                  <option value="de">إلى: الألمانية</option>
+                  <option value="tr">إلى: التركية</option>
+                </select>
+                <button onclick="translateOcrText()" class="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-black transition">
+                  ترجمة النص المستخرج 🌐
+                </button>
+              </div>
+
+              <!-- Translated output -->
+              <div id="ocrTranslationBox" class="hidden text-sm leading-relaxed text-emerald-100 p-3 bg-emerald-950/30 rounded-2xl border border-emerald-500/20" dir="auto"></div>
             </div>
 
-            <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+            <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-2 flex-wrap">
               <button onclick="speakGen(document.getElementById('ocrOutput').innerText, 'ar')" class="px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition flex items-center gap-1.5">
                 🔊 استمع لقراءة الصفحة
               </button>
@@ -339,7 +400,7 @@
     <section id="section-sports-books" class="flex-1 flex flex-col gap-5 hidden">
       <div class="bg-slate-900/90 border border-emerald-500/30 rounded-3xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-emerald-400">ترجمة المذكرات وكتب التكتيك 📚</span>
+          <span class="text-xs font-bold text-emerald-400">ترجمة المذكرات وكتب التكتيك 📚 (ترجمة آلية حقيقية)</span>
         </div>
         <button onclick="openPrintReportModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-400 text-slate-950 font-black text-xs shadow-lg transition active:scale-95 flex items-center gap-1.5">
           <span>📄</span> تصدير تقرير PDF رسمي (طباعة وحفظ)
@@ -349,7 +410,11 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
         <div class="flex flex-col bg-slate-900/70 border border-white/10 rounded-3xl p-6 shadow-2xl min-h-[320px]">
           <textarea id="sportDocInput" placeholder="الصق فصلاً من مذكرة تخرج في معهد علوم الرياضة، كتاب تدريبي، أو بحث في فسيولوجيا الجهد البدني..." class="w-full flex-1 bg-transparent text-white text-base resize-none focus:outline-none placeholder:text-slate-500 custom-scrollbar leading-relaxed font-sans"></textarea>
-          <div class="pt-4 border-t border-white/10 mt-3 flex justify-end">
+          <div class="pt-4 border-t border-white/10 mt-3 flex flex-wrap justify-end items-center gap-2">
+            <select id="sportTransDir" class="select-dark" title="اتجاه الترجمة">
+              <option value="ar|en">عربي → إنجليزي</option>
+              <option value="en|ar">إنجليزي → عربي</option>
+            </select>
             <button onclick="translateSportDoc()" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm">
               ترجمة أكاديمية رياضية
             </button>
@@ -368,8 +433,31 @@
       <div class="bg-slate-900/80 border border-teal-500/30 rounded-3xl p-6 shadow-2xl flex-1 flex flex-col">
         <div class="text-center max-w-xl mx-auto mb-4">
           <h2 class="text-xl font-bold text-white">تخاطب صوتي وتكتيكي فوري بين المدرب واللاعبين ⚽</h2>
+          <p class="text-xs text-slate-400 mt-1">أزرار نطق صوتي حقيقي (Web Speech API) — اضغط ليسمع اللاعبون التوجيه بصوت عالٍ.</p>
         </div>
-        <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-white/10">
+
+        <!-- Write-your-own live utterance -->
+        <div class="max-w-2xl mx-auto w-full mt-2 space-y-3">
+          <textarea id="coachCustomPhrase" rows="2" placeholder="اكتب أي توجيه تكتيكي هنا (مثال: اضغطوا على حامل الكرة بسرعة)..." class="w-full bg-slate-950/60 border border-teal-500/30 rounded-2xl p-4 text-white resize-none focus:outline-none custom-scrollbar"></textarea>
+          <div class="flex flex-wrap justify-center gap-2 items-center">
+            <select id="coachPhraseLang" class="select-dark">
+              <option value="ar">نطق بالعربية</option>
+              <option value="en">نطق بالإنجليزية</option>
+              <option value="fr">نطق بالفرنسية</option>
+              <option value="es">نطق بالإسبانية</option>
+              <option value="tr">نطق بالتركية</option>
+            </select>
+            <button onclick="speakCustomCoachPhrase()" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 text-slate-950 font-black text-sm shadow-lg transition active:scale-95">
+              🔊 انطق التوجيه الآن
+            </button>
+            <button onclick="translateCoachPhrase()" class="px-6 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-teal-300 border border-teal-500/40 font-bold text-xs transition">
+              🌐 ترجمة التوجيه (عربي → إنجليزي)
+            </button>
+          </div>
+          <p id="coachTranslationResult" class="hidden text-center text-sm text-teal-200 bg-teal-950/30 border border-teal-500/20 rounded-2xl px-4 py-3" dir="auto"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-white/10 max-w-2xl mx-auto w-full">
           <button onclick="speakGen('Focus on quick one-touch passing!', 'en')" class="py-3.5 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-sm">
             Coach Speaks (توجيه المدرب)
           </button>
@@ -384,6 +472,33 @@
     <section id="section-general" class="flex-1 flex flex-col gap-5 hidden">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
         <div class="flex flex-col bg-slate-900/70 border border-white/10 rounded-3xl p-6 shadow-2xl min-h-[300px]">
+          <div class="flex items-center justify-center gap-2 mb-3 flex-wrap">
+            <select id="genSourceLang" class="select-dark">
+              <option value="ar" selected>من: العربية</option>
+              <option value="en">من: الإنجليزية</option>
+              <option value="fr">من: الفرنسية</option>
+              <option value="tr">من: التركية</option>
+              <option value="es">من: الإسبانية</option>
+              <option value="de">من: الألمانية</option>
+              <option value="it">من: الإيطالية</option>
+              <option value="zh">من: الصينية</option>
+              <option value="ja">من: اليابانية</option>
+              <option value="ru">من: الروسية</option>
+            </select>
+            <button onclick="swapGenLangs()" title="تبديل الاتجاه" aria-label="تبديل لغتي المصدر والهدف" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 flex items-center justify-center transition active:scale-90">⇄</button>
+            <select id="genTargetLang" class="select-dark">
+              <option value="en" selected>إلى: الإنجليزية</option>
+              <option value="ar">إلى: العربية</option>
+              <option value="fr">إلى: الفرنسية</option>
+              <option value="tr">إلى: التركية</option>
+              <option value="es">إلى: الإسبانية</option>
+              <option value="de">إلى: الألمانية</option>
+              <option value="it">إلى: الإيطالية</option>
+              <option value="zh">إلى: الصينية</option>
+              <option value="ja">إلى: اليابانية</option>
+              <option value="ru">إلى: الروسية</option>
+            </select>
+          </div>
           <textarea id="genInputText" placeholder="اكتب هنا للترجمة الفورية..." class="w-full flex-1 bg-transparent text-white text-lg resize-none focus:outline-none placeholder:text-slate-500 custom-scrollbar leading-relaxed"></textarea>
           <div class="pt-4 border-t border-white/10 mt-3 flex justify-end">
             <button onclick="performGenTranslation()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm shadow-xl transition">
@@ -391,10 +506,15 @@
             </button>
           </div>
         </div>
-        <div class="flex flex-col bg-slate-900/90 border border-emerald-500/30 rounded-3xl p-6 shadow-2xl min-h-[300px]">
-          <p id="genOutputText" class="text-white text-lg leading-relaxed font-semibold flex-1">
-            مرحباً بك في منصة «الترجمة والتواصل دي زاد 🇩🇿».
+        <div class="flex flex-col bg-slate-900/90 border border-emerald-500/30 rounded-3xl p-6 shadow-2xl min-h-[300px] gap-3">
+          <p id="genOutputText" class="text-white text-lg leading-relaxed font-semibold flex-1" dir="auto">
+            مرحباً بك في منصة «الترجمة والتواصل دي زاد 🇩🇿». اكتب نصًا بأي لغة من اللغات العشر ثم اضغط «ترجمة فورية».
           </p>
+          <div class="flex justify-end">
+            <button onclick="speakGen(document.getElementById('genOutputText').innerText, document.getElementById('genTargetLang').value)" class="px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition flex items-center gap-1.5">
+              🔊 استمع للترجمة
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -404,18 +524,18 @@
   <!-- Official PDF Report Modal (معاينة وطباعة التقرير الرسمي المعتمد) -->
   <div id="printReportModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white text-slate-900 rounded-3xl max-w-2xl w-full p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
-      
+
       <!-- Report Header -->
       <div class="border-b-2 border-emerald-600 pb-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <span class="text-3xl">🇩🇿</span>
           <div>
             <h3 class="text-lg font-black text-slate-900">الجمهورية الجزائرية الديمقراطية الشعبية</h3>
-            <p class="text-xs text-emerald-700 font-bold">منصة الترجمة والتواصل دي زاد — التقرير الأكاديمي والرياضي الرسمي</p>
+            <p class="text-xs text-emerald-700 font-bold">منصة الترجمة والتواصل دي زاد — التقرير الأكاديمي والرياضي</p>
           </div>
         </div>
         <div class="text-left text-xs text-slate-500 font-medium">
-          <span>التاريخ: 2026</span><br>
+          <span id="printReportDate">التاريخ: 2026</span><br>
           <span class="font-bold text-slate-800">DZ-SPORT-REF</span>
         </div>
       </div>
@@ -428,7 +548,7 @@
         </div>
 
         <div>
-          <h4 class="text-xs font-bold uppercase text-slate-500">النص المترجم المعتمد:</h4>
+          <h4 class="text-xs font-bold uppercase text-slate-500">النص المترجم:</h4>
           <div class="mt-2 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm leading-relaxed text-slate-800 font-semibold" id="printReportContent">
             «أظهرت نتائج المذكرة الميدانية أن تطبيق أسلوب التدريب الفتري عالي الكثافة (HIIT) أدى إلى تحسن ملحوظ في العتبة اللاهوائية والقدرة على تكرار السرعات القصوى لدى الرياضيين المحترفين.»
           </div>
@@ -436,7 +556,7 @@
 
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-            <span class="font-bold text-slate-700">التدقيق المصطلحي:</span> معتمد من معجم المنصة
+            <span class="font-bold text-slate-700">نوع الترجمة:</span> آلية عبر MyMemory API
           </div>
           <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <span class="font-bold text-slate-700">المجال:</span> علوم الرياضة ومذكرات التخرج
@@ -468,158 +588,167 @@
   </footer>
 
   <!-- Notification Toast -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-emerald-300 border border-emerald-500/40 px-6 py-3 rounded-2xl shadow-2xl text-xs font-bold transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-2.5">
-    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-emerald-300 border border-emerald-500/40 px-6 py-3 rounded-2xl shadow-2xl text-xs font-bold transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-2.5 max-w-[90vw]">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
     <span id="toastMsg">تمت العملية بنجاح</span>
   </div>
 
   <script>
-    // Algerian Darija Dictionary & Context Engine
+    'use strict';
+
+    /* ============================================================
+       أدوات مساعدة عامة
+       ============================================================ */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    /* ============================================================
+       محرك الترجمة الحقيقي — MyMemory Translation API (بدون مفتاح)
+       ملاحظة: الخدمة مجانية بحصة يومية محدودة لكل IP.
+       عند تجاوز الحصة أو انقطاع الشبكة تظهر رسالة خطأ واضحة.
+       ============================================================ */
+    async function translateText(text, source, target) {
+      const q = encodeURIComponent(text);
+      const url = `https://api.mymemory.translated.net/get?q=${q}&langpair=${source}|${target}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('تعذر الوصول لخدمة الترجمة (HTTP ' + res.status + ')');
+      const data = await res.json();
+      const translated = data && data.responseData && data.responseData.translatedText;
+      if (data.responseStatus === 200 && translated) return translated;
+      throw new Error((data && data.responseDetails) || 'رفضت خدمة الترجمة الطلب (قد تكون الحصة اليومية انتهت)');
+    }
+
+    /* ============================================================
+       خريطة الدارجة الجزائرية (وضع دون اتصال — احتياطي)
+       تُستخدم فقط إذا تعذرت الترجمة الحية (لا إنترنت).
+       ============================================================ */
     const darijaMap = {
       'وين نلقى طاكسي خويا': {
         tr: 'Affedersiniz, en yakın taksi durağını nerede bulabilirim?',
-        fr: 'Excusez-moi mon frère, où puis-je trouver un taxi s\'il vous plaît?',
-        en: 'Excuse me, where can I find a taxi please?'
+        fr: "Excusez-moi mon frère, où puis-je trouver un taxi s'il vous plaît?",
+        en: 'Excuse me, where can I find a taxi please?',
+        es: 'Disculpe, ¿dónde puedo encontrar un taxi por favor?',
+        de: 'Entschuldigung, wo finde ich bitte ein Taxi?',
+        it: 'Scusi, dove posso trovare un taxi per favore?'
       },
       'شحال يسوى هادا من فضلك': {
         tr: 'Bu ne kadar acaba? Fiyatını öğrenebilir miyim?',
-        fr: 'Combien coûte ceci s\'il vous plaît?',
-        en: 'How much does this cost, please?'
+        fr: "Combien coûte ceci s'il vous plaît?",
+        en: 'How much does this cost, please?',
+        es: '¿Cuánto cuesta esto, por favor?',
+        de: 'Wie viel kostet das bitte?',
+        it: 'Quanto costa questo, per favore?'
       },
-      'راني حاب ناكل حاجة حلال، كاش ريسطو قريب': {
-        tr: 'Burada helal yemek servisi yapan yakın bir restoran var mı acaba?',
-        fr: 'Je cherche un restaurant qui sert de la nourriture halal à proximité s\'il vous plaît.',
-        en: 'Is there a nearby restaurant that serves halal food, please?'
+      'راني حاب ناكل حاجة حلال': {
+        tr: 'Burada helal yemek servisi yapan yakın bir restoran var mı?',
+        fr: "Je cherche un restaurant qui sert de la nourriture halal à proximité s'il vous plaît.",
+        en: 'Is there a nearby restaurant that serves halal food, please?',
+        es: '¿Hay un restaurante cercano que sirva comida halal, por favor?',
+        de: 'Gibt es ein nahegelegenes Restaurant mit Halal-Essen bitte?',
+        it: 'C\'è un ristorante vicino che serve cibo halal, per favore?'
       },
       'راني تالف عاوني نوصل للأوتيل': {
-        tr: 'Kayboldum, otelime nasıl gideceğimi gösterebilir misiniz lütfen?',
-        fr: 'Je suis perdu, pourriez-vous m\'aider à rejoindre mon hôtel s\'il vous plaît?',
-        en: 'I am lost, could you please help me get back to my hotel?'
+        tr: 'Kayboldum, otelime nasıl gideceğimi gösterebilir misiniz?',
+        fr: "Je suis perdu, pourriez-vous m'aider à rejoindre mon hôtel?",
+        en: 'I am lost, could you please help me get back to my hotel?',
+        es: 'Estoy perdido, ¿podría ayudarme a llegar a mi hotel?',
+        de: 'Ich habe mich verlaufen, könnten Sie mir helfen, zu meinem Hotel zu kommen?',
+        it: 'Mi sono perso, può aiutarmi a raggiungere il mio hotel?'
       },
       'نقصلي شوية بزاف غالي عليا': {
-        tr: 'Bu benim için biraz pahalı, biraz indirim yapabilir misiniz lütfen?',
-        fr: 'C\'est un peu trop cher pour moi, pourriez-vous me faire un petit rabais s\'il vous plaît?',
-        en: 'That is a bit expensive for me, could you give me a small discount please?'
+        tr: 'Bu benim için biraz pahalı, indirim yapabilir misiniz?',
+        fr: "C'est un peu trop cher pour moi, pourriez-vous me faire un rabais?",
+        en: 'That is a bit expensive for me, could you give me a small discount please?',
+        es: 'Es un poco caro para mí, ¿podría hacerme un pequeño descuento?',
+        de: 'Das ist mir etwas zu teuer, könnten Sie mir einen kleinen Rabatt geben?',
+        it: 'È un po\' caro per me, potrebbe farmi un piccolo sconto?'
       }
     };
+
+    function darijaOfflineLookup(text, lang) {
+      for (const [k, v] of Object.entries(darijaMap)) {
+        if (text.includes(k.substring(0, 12))) return v[lang] || v['en'];
+      }
+      return null;
+    }
+
+    /* ============================================================
+       التبويب 1: المسافر والدارجة — ترجمة حية + ميكروفون حقيقي
+       ============================================================ */
+    const countryConfigs = {
+      'tr':    { name: 'تركيا',           lang: 'tr', flag: '🇹🇷', sample: 'Affedersiniz, en yakın taksi durağını nerede bulabilirim?' },
+      'fr':    { name: 'فرنسا',           lang: 'fr', flag: '🇫🇷', sample: "Excusez-moi, où puis-je trouver un taxi s'il vous plaît?" },
+      'es':    { name: 'إسبانيا',         lang: 'es', flag: '🇪🇸', sample: '¡Hola! ¿Dónde está la estación de metro más cercana?' },
+      'it':    { name: 'إيطاليا',         lang: 'it', flag: '🇮🇹', sample: "Buongiorno, dov'è la stazione più vicina?" },
+      'de':    { name: 'ألمانيا',         lang: 'de', flag: '🇩🇪', sample: 'Guten Tag, wo ist bitte die nächste U-Bahn-Station?' },
+      'en-gb': { name: 'بريطانيا / أمريكا', lang: 'en', flag: '🇬🇧', sample: 'Hello, could you please tell me where the nearest taxi is?' },
+      'cn':    { name: 'الصين',           lang: 'zh', flag: '🇨🇳', sample: '您好，请问最近的出租车站牌在哪里？' },
+      'jp':    { name: 'اليابان',         lang: 'ja', flag: '🇯🇵', sample: 'こんにちは、一番近いタクシー乗り場はどこですか？' },
+      'ru':    { name: 'روسيا',           lang: 'ru', flag: '🇷🇺', sample: 'Здравствуйте, подскажите, где стоянка такси?' }
+    };
+
+    function currentCountry() {
+      return countryConfigs[document.getElementById('countrySelect').value];
+    }
+
+    function renderTravelerOutput(text, phoneticNote) {
+      const out = document.getElementById('travelerOutputText');
+      const phon = document.getElementById('travelerPhonetic');
+      out.innerText = '"' + text + '"';
+      phon.innerText = phoneticNote || '«نطق آلي مباشر — اضغط زر الاستماع بالأسفل ليسمعه أهل البلد»';
+    }
+
+    function renderTravelerLoading(msg) {
+      const out = document.getElementById('travelerOutputText');
+      out.innerHTML = '<span class="text-emerald-400 animate-pulse">' + escapeHtml(msg || 'جاري الترجمة...') + '</span>';
+    }
+
+    function handleCountryChange(silent) {
+      const c = currentCountry();
+      document.getElementById('targetCountryLabel').innerText = c.name;
+      document.getElementById('targetFlag').innerText = c.flag;
+      renderTravelerOutput(c.sample);
+      if (silent !== true) showToast(`تم ضبط لغة التحدث على: ${c.name} (${c.flag})`);
+    }
+
+    async function translateAndSpeakTraveler() {
+      const inputEl = document.getElementById('travelerInputText');
+      const input = inputEl.value.trim();
+      if (!input) { showToast('اكتب أو تحدث أولًا بالدارجة/العربية'); return; }
+      const c = currentCountry();
+      renderTravelerLoading('جاري فهم الدارجة وترجمتها لـ' + c.name + '…');
+      try {
+        const translated = await translateText(input, 'ar', c.lang);
+        renderTravelerOutput(translated, '«ترجمة حية عبر MyMemory — اضغط زر الاستماع لينطقها آلياً بلغة ' + c.name + '»');
+        speakGen(translated, c.lang);
+        showToast(`تمت الترجمة والنطق بلغة ${c.name} ${c.flag}`);
+      } catch (err) {
+        const offline = darijaOfflineLookup(input, c.lang);
+        if (offline) {
+          renderTravelerOutput(offline, '«عبارة محفوظة (وضع دون اتصال) — اضغط زر الاستماع»');
+          speakGen(offline, c.lang);
+          showToast('لا يوجد اتصال — تم استخدام عبارة محفوظة');
+        } else {
+          renderTravelerOutput(input, '«تعذرت الترجمة — تحقق من الإنترنت ثم حاول مجددًا»');
+          showToast('تعذرت الترجمة: ' + err.message);
+        }
+      }
+    }
 
     function testDarijaPhrase(darija) {
       document.getElementById('travelerInputText').value = darija;
-      const key = document.getElementById('countrySelect').value;
-      const c = countryConfigs[key];
-      const out = document.getElementById('travelerOutputText');
-      const phon = document.getElementById('travelerPhonetic');
-
-      out.innerHTML = '<span class="text-emerald-400 animate-pulse">فهم الدارجة الجزائرية وترجمتها للغة البلد...</span>';
-
-      setTimeout(() => {
-        let trans = "";
-        for (const [k, v] of Object.entries(darijaMap)) {
-          if (darija.includes(k.substring(0, 10))) {
-            trans = v[c.lang] || v['en'];
-            break;
-          }
-        }
-        if (!trans) trans = `Lütfen yardım edin: "${darija}" [الدارجة الجزائرية مترجمة]`;
-
-        out.innerText = `"${trans}"`;
-        phon.innerText = `«نطق باللغة المحلية لـ ${c.name}»`;
-        speakGen(trans, c.lang);
-        showToast(`فهم الدارجة ونطق الترجمة بصوت عالي بلغة (${c.name})! 🔊`);
-      }, 350);
-    }
-
-    // OCR Camera Simulator
-    function triggerCameraCapture() {
-      const laser = document.getElementById('scannerLaser');
-      const preview = document.getElementById('scannedImgPreview');
-      const prompt = document.getElementById('scannerPrompt');
-
-      laser.classList.remove('hidden');
-      showToast('جاري تشغيل الكاميرا ومسح صفحة الكتاب...');
-
-      setTimeout(() => {
-        laser.classList.add('hidden');
-        preview.src = "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80";
-        preview.classList.remove('hidden');
-        prompt.classList.add('hidden');
-
-        document.getElementById('ocrOutput').innerHTML = `
-          <p class="font-bold text-emerald-300">«الفصل الرابع: خطط الضغط المضاد في أندية النخبة الأوروبية»</p>
-          <p class="text-xs text-slate-300">«تم بنجاح قراءة المستند الورقي عبر الكاميرا وترجمة المصطلحات التكتيكية كاملة.»</p>
-        `;
-        showToast('اكتمل مسح المستند واستخراج الترجمة بنجاح! 📸');
-      }, 1500);
-    }
-
-    function handleDocImage(e) {
-      if (e.target.files && e.target.files[0]) {
-        triggerCameraCapture();
-      }
-    }
-
-    // PDF Report Print
-    function openPrintReportModal() {
-      const content = document.getElementById('sportDocOutput').innerText;
-      document.getElementById('printReportContent').innerText = content;
-      document.getElementById('printReportModal').classList.remove('hidden');
-    }
-
-    function closePrintReportModal() {
-      document.getElementById('printReportModal').classList.add('hidden');
-    }
-
-    // PWA Install
-    function installPWA() {
-      showToast('تطبيق «الترجمة والتواصل دي زاد 🇩🇿» جاهز للتثبيت على هاتفك بنقرة واحدة!');
-    }
-
-    // Developer Profile Handlers
-    function handleAvatarUpload(event) {
-      const file = event.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const img = document.getElementById('devAvatarImg');
-          const placeholder = document.getElementById('devAvatarPlaceholder');
-          img.src = e.target.result;
-          img.classList.remove('hidden');
-          placeholder.classList.add('hidden');
-          showToast('تم تعيين صورة المؤسس والمطور بن عبد الله الهواري بنجاح! 🇩🇿');
-        };
-        reader.readAsDataURL(file);
-      }
-    }
-
-    // Country Configurations
-    const countryConfigs = {
-      'tr': { name: 'تركيا', lang: 'tr', flag: '🇹🇷', sample: 'Affedersiniz, en yakın taksi durağını nerede bulabilirim?', phonetic: '«عَفُو دِيرْسِينِيزْ، أَنْ يَاكِنْ تَاكْسِي دُورَانِي...»' },
-      'fr': { name: 'فرنسا', lang: 'fr', flag: '🇫🇷', sample: 'Excusez-moi, où puis-je trouver un taxi s\'il vous plaît?', phonetic: '«إِكْسْكْيُوزِيه مُوَا، أُو بْوِي-جُو تْرُوفِيه أَنْ تَاكْسِي...»' },
-      'es': { name: 'إسبانيا', lang: 'es', flag: '🇪🇸', sample: '¡Hola! ¿Dónde está la estación de metro más cercana?', phonetic: '«أُولَا! دُونْدِي إِسْتَا لَا إِسْتَاثْيُونْ دِي مِيتْرُو...»' },
-      'it': { name: 'إيطاليا', lang: 'it', flag: '🇮🇹', sample: 'Buongiorno, dov\'è la stazione più vicina?', phonetic: '«بْوُونْجُورْنُو، دُوفِيهْ لَا سْتَاتْسْيُونِي...»' },
-      'de': { name: 'ألمانيا', lang: 'de', flag: '🇩🇪', sample: 'Guten Tag, wo ist bitte die nächste U-Bahn-Station?', phonetic: '«غُوتِنْ تَاغْ، فُو إِسْتْ بِيتِهْ دِي نِيكْسْتِيه...»' },
-      'en-gb': { name: 'بريطانيا / أمريكا', lang: 'en', flag: '🇬🇧', sample: 'Hello, could you please tell me where the nearest taxi is?', phonetic: '«هَلُو، كُودْ يُو بْلِيزْ تِلْ مِي...»' },
-      'cn': { name: 'الصين', lang: 'zh', flag: '🇨🇳', sample: '您好，请问最近的出租车站牌在哪里？', phonetic: '«نِي هَاوْ، تْشِينْغْ وِينْ زُوِي جِينْ...»' },
-      'jp': { name: 'اليابان', lang: 'ja', flag: '🇯🇵', sample: 'こんにちは、一番近いタクシー乗り場はどこですか？', phonetic: '«كُونِّيتْشِيوَا، إِيتْشِيبَانْ تْشِيكَايْ...»' },
-      'ru': { name: 'روسيا', lang: 'ru', flag: '🇷🇺', sample: 'Здравствуйте, подскажите, где стоянка такси?', phonetic: '«زْدْرَافْسْتْفُويْتِيهْ، بَاتْسْكَاجِيتِيهْ...»' }
-    };
-
-    function handleCountryChange() {
-      const key = document.getElementById('countrySelect').value;
-      const c = countryConfigs[key];
-      document.getElementById('targetCountryLabel').innerText = c.name;
-      document.getElementById('targetFlag').innerText = c.flag;
-      document.getElementById('travelerOutputText').innerText = `"${c.sample}"`;
-      document.getElementById('travelerPhonetic').innerText = c.phonetic;
-      showToast(`تم ضبط لغة التحدث على: ${c.name} (${c.flag})`);
+      translateAndSpeakTraveler();
     }
 
     function speakTravelerTargetVoice() {
-      const key = document.getElementById('countrySelect').value;
-      const c = countryConfigs[key];
-      const text = document.getElementById('travelerOutputText').innerText;
+      const c = currentCountry();
+      const text = document.getElementById('travelerOutputText').innerText.replace(/^"|"$/g, '');
+      if (!text) return;
       speakGen(text, c.lang);
-      showToast(`صوت مرتفع بلغة (${c.name}): ينطق الآن للناس! 🔊`);
+      showToast(`🔊 ينطق الآن بصوت عالٍ بلغة (${c.name})`);
     }
 
     function toggleCardZoom() {
@@ -627,47 +756,307 @@
       box.classList.toggle('p-10');
       box.classList.toggle('border-emerald-400');
       box.classList.toggle('bg-slate-900');
-      showToast('تم تكبير الشاشة لإظهارها بوضوح!');
+      showToast('تم تبديل حجم بطاقة العرض');
+    }
+
+    /* ---------- الميكروفون الحقيقي (Web Speech API) ---------- */
+    const SpeechRecognitionImpl = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    let recognition = null;
+    let micListening = false;
+
+    function setMicUI(listening) {
+      micListening = listening;
+      document.getElementById('travelerMicPulse').classList.toggle('hidden', !listening);
+      document.getElementById('travelerMicLabel').innerText = listening ? 'يتحدث الآن… اضغط للإيقاف' : 'اضغط وتحدث بصوتك';
     }
 
     function toggleTravelerMic() {
-      testDarijaPhrase('وين نلقى طاكسي خويا؟');
+      const label = document.getElementById('travelerMicLabel');
+      if (!SpeechRecognitionImpl) {
+        label.innerText = 'التعرف على الصوت غير مدعوم في هذا المتصفح';
+        showToast('استخدم Chrome أو Edge للتعرف على الصوت — أو اكتب النص واضغط «ترجم وانطق»');
+        return;
+      }
+      if (micListening && recognition) { recognition.stop(); return; }
+
+      recognition = new SpeechRecognitionImpl();
+      recognition.lang = 'ar'; // يتعرف على العربية والدارجة الجزائرية
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        setMicUI(true);
+        showToast('🎙️ يستمع الآن… تحدث بالدارجة أو الفصحى');
+      };
+      recognition.onresult = event => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('travelerInputText').value = transcript;
+        translateAndSpeakTraveler();
+      };
+      recognition.onerror = event => {
+        const map = {
+          'not-allowed': 'تم رفض صلاحية الميكروفون — فعّلها من إعدادات المتصفح',
+          'no-speech': 'لم أسمع شيئًا — حاول مجددًا',
+          'audio-capture': 'لا يوجد ميكروفون متاح',
+          'network': 'خدمة التعرف على الصوت تحتاج اتصالًا بالإنترنت'
+        };
+        showToast(map[event.error] || ('خطأ في التعرف على الصوت: ' + event.error));
+      };
+      recognition.onend = () => setMicUI(false);
+
+      try { recognition.start(); } catch (e) { setMicUI(false); showToast('تعذر تشغيل الميكروفون'); }
     }
 
+    /* ============================================================
+       محرك النطق (Web Speech API — SpeechSynthesis)
+       ============================================================ */
     function speakGen(text, lang) {
       if (!text) return;
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang === 'ar' ? 'ar-SA' : (lang === 'fr' ? 'fr-FR' : (lang === 'es' ? 'es-ES' : (lang === 'tr' ? 'tr-TR' : (lang === 'de' ? 'de-DE' : (lang === 'ru' ? 'ru-RU' : (lang === 'zh' ? 'zh-CN' : (lang === 'ja' ? 'ja-JP' : 'en-US')))))));
-        u.rate = 0.95;
-        window.speechSynthesis.speak(u);
+      if (!('speechSynthesis' in window)) { showToast('هذا المتصفح لا يدعم النطق الآلي'); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = ({ ar:'ar-SA', fr:'fr-FR', es:'es-ES', tr:'tr-TR', de:'de-DE', ru:'ru-RU', zh:'zh-CN', ja:'ja-JP', it:'it-IT', en:'en-US' })[lang] || lang || 'en-US';
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+
+    /* ============================================================
+       التبويب 2: ماسح OCR الحقيقي (Tesseract.js) + كاميرا فعلية
+       ============================================================ */
+    let ocrStream = null;
+    let extractedOcrText = '';
+
+    function ocrSetProgress(show, label) {
+      const el = document.getElementById('ocrProgressLabel');
+      if (show) { el.classList.remove('hidden'); el.innerText = label || 'جاري استخراج النص…'; }
+      else { el.classList.add('hidden'); }
+    }
+
+    function ocrShowPreview(src) {
+      const preview = document.getElementById('scannedImgPreview');
+      preview.src = src;
+      preview.classList.remove('hidden');
+      document.getElementById('scannerPrompt').classList.add('hidden');
+      document.getElementById('ocrVideo').classList.add('hidden');
+      document.getElementById('capturePhotoBtn').classList.add('hidden');
+    }
+
+    function stopOcrCamera() {
+      if (ocrStream) { ocrStream.getTracks().forEach(t => t.stop()); ocrStream = null; }
+      const video = document.getElementById('ocrVideo');
+      video.classList.add('hidden');
+      video.srcObject = null;
+      document.getElementById('capturePhotoBtn').classList.add('hidden');
+    }
+
+    async function startOcrCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('هذا المتصفح لا يدعم الكاميرا — استخدم زر «رفع صورة»');
+        document.getElementById('docImageInput').click();
+        return;
+      }
+      try {
+        stopOcrCamera();
+        ocrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        const video = document.getElementById('ocrVideo');
+        video.srcObject = ocrStream;
+        video.classList.remove('hidden');
+        document.getElementById('scannerPrompt').classList.add('hidden');
+        document.getElementById('scannedImgPreview').classList.add('hidden');
+        document.getElementById('capturePhotoBtn').classList.remove('hidden');
+        showToast('📸 وجّه الكاميرا نحو الصفحة ثم اضغط «التقط الصورة الآن»');
+      } catch (err) {
+        showToast('تعذر فتح الكاميرا (' + (err.message || err.name) + ') — استخدم «رفع صورة»');
       }
     }
 
-    function performGenTranslation() {
-      const input = document.getElementById('genInputText').value.trim();
-      const out = document.getElementById('genOutputText');
-      if (!input) return;
-      out.innerHTML = '<span class="text-emerald-400 animate-pulse">جاري الترجمة الفورية...</span>';
-      setTimeout(() => {
-        out.innerText = `"${input}" [ترجمة فورية معتمدة من دي زاد]`;
-        showToast('تمت الترجمة بنجاح');
-      }, 300);
+    function captureFromCamera() {
+      const video = document.getElementById('ocrVideo');
+      const canvas = document.getElementById('ocrCanvas');
+      if (!video.videoWidth) { showToast('الكاميرا لم تجهز بعد، انتظر ثانية وحاول'); return; }
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const dataUrl = canvas.toDataURL('image/png');
+      stopOcrCamera();
+      ocrShowPreview(dataUrl);
+      runOCR(dataUrl);
     }
 
-    function translateSportDoc() {
+    function handleDocImage(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { showToast('الملف المختار ليس صورة'); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        stopOcrCamera();
+        ocrShowPreview(e.target.result);
+        runOCR(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function runOCR(source) {
+      const out = document.getElementById('ocrOutput');
+      const conf = document.getElementById('ocrConfidence');
+      const laser = document.getElementById('scannerLaser');
+      const translationBox = document.getElementById('ocrTranslationBox');
+
+      translationBox.classList.add('hidden');
+      translationBox.innerText = '';
+      extractedOcrText = '';
+      conf.innerText = 'جاري المسح…';
+      laser.classList.remove('hidden');
+      ocrSetProgress(true, 'جاري تحميل محرك OCR…');
+
+      if (!window.Tesseract) {
+        laser.classList.add('hidden');
+        ocrSetProgress(false);
+        conf.innerText = 'تعذر التحميل';
+        out.innerHTML = '<p class="text-rose-300">مكتبة Tesseract.js لم تُحمّل (تحقق من الاتصال بالإنترنت ثم أعد المحاولة).</p>';
+        return;
+      }
+
+      try {
+        const result = await window.Tesseract.recognize(source, 'ara+eng', {
+          logger: m => {
+            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+              ocrSetProgress(true, 'جاري استخراج النص… ' + Math.round(m.progress * 100) + '%');
+            } else if (m.status) {
+              ocrSetProgress(true, 'OCR: ' + m.status);
+            }
+          }
+        });
+        const text = (result && result.data && result.data.text ? result.data.text : '').trim();
+        const confidence = result && result.data && typeof result.data.confidence === 'number' ? Math.round(result.data.confidence) : null;
+
+        laser.classList.add('hidden');
+        ocrSetProgress(false);
+        conf.innerText = confidence !== null ? ('دقة التقاط: ' + confidence + '%') : 'اكتمل المسح';
+
+        if (!text) {
+          out.innerHTML = '<p class="text-amber-300">لم يُتعرف على نص واضح في الصورة. جرّب صورة أوضح وإضاءة أفضل وبدون ميلان.</p>';
+          showToast('لم يتم العثور على نص في الصورة');
+          return;
+        }
+        extractedOcrText = text;
+        out.innerHTML = text.split(/\n{2,}|\r?\n/).filter(l => l.trim()).map(l => '<p>' + escapeHtml(l.trim()) + '</p>').join('');
+        showToast('✅ تم استخراج النص من الصورة بنجاح');
+      } catch (err) {
+        laser.classList.add('hidden');
+        ocrSetProgress(false);
+        conf.innerText = 'فشلت العملية';
+        out.innerHTML = '<p class="text-rose-300">حدث خطأ أثناء استخراج النص: ' + escapeHtml(err.message || String(err)) + '</p>';
+        showToast('فشل استخراج النص — حاول بصورة أخرى');
+      }
+    }
+
+    async function translateOcrText() {
+      const box = document.getElementById('ocrTranslationBox');
+      if (!extractedOcrText) { showToast('لا يوجد نص مستخرج بعد — امسح صورة أولًا'); return; }
+      const source = document.getElementById('ocrSourceLang').value;
+      const target = document.getElementById('ocrTargetLang').value;
+      if (source === target) { showToast('لغتا المصدر والهدف متطابقتان'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = '<span class="text-emerald-400 animate-pulse">جاري ترجمة النص المستخرج…</span>';
+      try {
+        const translated = await translateText(extractedOcrText, source, target);
+        box.innerText = translated;
+        showToast('تمت ترجمة النص المستخرج');
+      } catch (err) {
+        box.innerHTML = '<span class="text-rose-300">تعذرت الترجمة: ' + escapeHtml(err.message) + '</span>';
+      }
+    }
+
+    /* ============================================================
+       التبويب 3: كتب ومذكرات رياضية — ترجمة حقيقية + PDF
+       ============================================================ */
+    async function translateSportDoc() {
       const input = document.getElementById('sportDocInput').value.trim();
       const output = document.getElementById('sportDocOutput');
-      if (!input) return;
-      output.innerHTML = '<span class="text-emerald-400 animate-pulse">جاري الترجمة الأكاديمية...</span>';
-      setTimeout(() => {
-        output.innerText = `ترجمة تخصصية رياضية وأكاديمية للمذكرة/الكتاب: «${input}» مع تدقيق كامل للمصطلحات التكتيكية والبدنية.`;
-        showToast('اكتملت الترجمة الأكاديمية');
-      }, 350);
+      if (!input) { showToast('الصق نص المذكرة أولًا'); return; }
+      const dir = document.getElementById('sportTransDir').value.split('|');
+      const [source, target] = dir;
+      output.innerHTML = '<span class="text-emerald-400 animate-pulse">جاري الترجمة الأكاديمية (MyMemory API)…</span>';
+      try {
+        const translated = await translateText(input, source, target);
+        output.innerText = translated;
+        showToast('اكتملت الترجمة');
+      } catch (err) {
+        output.innerHTML = '<span class="text-rose-300">تعذرت الترجمة: ' + escapeHtml(err.message) + '</span>';
+        showToast('فشلت الترجمة — تحقق من الإنترنت');
+      }
     }
 
+    function openPrintReportModal() {
+      const content = document.getElementById('sportDocOutput').innerText;
+      document.getElementById('printReportContent').innerText = content;
+      const d = new Date();
+      document.getElementById('printReportDate').innerText = 'التاريخ: ' + d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+      document.getElementById('printReportModal').classList.remove('hidden');
+    }
+
+    function closePrintReportModal() {
+      document.getElementById('printReportModal').classList.add('hidden');
+    }
+
+    /* ============================================================
+       التبويب 4: المدربين واللاعبين — نطق وترجمة حقيقية
+       ============================================================ */
+    function speakCustomCoachPhrase() {
+      const text = document.getElementById('coachCustomPhrase').value.trim();
+      if (!text) { showToast('اكتب التوجيه أولًا'); return; }
+      speakGen(text, document.getElementById('coachPhraseLang').value);
+    }
+
+    async function translateCoachPhrase() {
+      const input = document.getElementById('coachCustomPhrase').value.trim();
+      const resultEl = document.getElementById('coachTranslationResult');
+      if (!input) { showToast('اكتب التوجيه أولًا'); return; }
+      resultEl.classList.remove('hidden');
+      resultEl.innerHTML = '<span class="text-teal-300 animate-pulse">جاري الترجمة…</span>';
+      try {
+        const translated = await translateText(input, 'ar', 'en');
+        resultEl.innerText = translated;
+      } catch (err) {
+        resultEl.innerHTML = '<span class="text-rose-300">تعذرت الترجمة: ' + escapeHtml(err.message) + '</span>';
+      }
+    }
+
+    /* ============================================================
+       التبويب 5: الترجمة العامة — ترجمة حقيقية بين 10 لغات
+       ============================================================ */
+    function swapGenLangs() {
+      const s = document.getElementById('genSourceLang');
+      const t = document.getElementById('genTargetLang');
+      const tmp = s.value; s.value = t.value; t.value = tmp;
+    }
+
+    async function performGenTranslation() {
+      const input = document.getElementById('genInputText').value.trim();
+      const out = document.getElementById('genOutputText');
+      const source = document.getElementById('genSourceLang').value;
+      const target = document.getElementById('genTargetLang').value;
+      if (!input) { showToast('اكتب نصًا للترجمة'); return; }
+      if (source === target) { showToast('اختر لغتين مختلفتين — أو اضغط ⇄'); return; }
+      out.innerHTML = '<span class="text-emerald-400 animate-pulse">جاري الترجمة الفورية…</span>';
+      try {
+        const translated = await translateText(input, source, target);
+        out.innerText = translated;
+        out.dir = 'auto';
+        showToast('تمت الترجمة بنجاح');
+      } catch (err) {
+        out.innerHTML = '<span class="text-rose-300">تعذرت الترجمة: ' + escapeHtml(err.message) + '</span>';
+        showToast('فشل الاتصال بخدمة الترجمة');
+      }
+    }
+
+    /* ============================================================
+       التنقل بين التبويبات
+       ============================================================ */
     function switchTab(tId) {
+      stopOcrCamera(); // أوقف الكاميرا عند مغادرة تبويب المسح
       ['traveler', 'ocr-scanner', 'sports-books', 'coach-players', 'general'].forEach(t => {
         const sec = document.getElementById(`section-${t}`);
         const btn = document.getElementById(`tab-${t}`);
@@ -681,28 +1070,97 @@
       });
     }
 
+    /* ============================================================
+       Toast
+       ============================================================ */
+    let toastTimer = null;
     function showToast(msg) {
       const t = document.getElementById('toast');
       document.getElementById('toastMsg').innerText = msg;
       t.classList.remove('opacity-0', 'pointer-events-none');
-      setTimeout(() => t.classList.add('opacity-0', 'pointer-events-none'), 2800);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('opacity-0', 'pointer-events-none'), 2800);
     }
 
-    function downloadAppFile() {
-      const content = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+    /* ============================================================
+       تحميل ملف التطبيق (نسخة نظيفة من الملف الأصلي)
+       ============================================================ */
+    async function downloadAppFile() {
+      const filename = 'translation_app_preview.html';
+      try {
+        const res = await fetch('index.html', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        triggerDownload(blob, filename);
+      } catch (err) {
+        const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        triggerDownload(blob, filename);
+      }
+      showToast('✅ تم بدء تحميل ملف التطبيق');
+    }
+
+    function triggerDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'الترجمة_والتواصل_دي_زاد.html';
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('✅ تم بدء تحميل ملف التطبيق إلى مجلد التنزيلات (Downloads)!');
     }
 
-    handleCountryChange();
+    /* ============================================================
+       PWA: التثبيت + Service Worker
+       ============================================================ */
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+
+    async function installPWA() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try {
+          const choice = await deferredInstallPrompt.userChoice;
+          showToast(choice.outcome === 'accepted' ? '🎉 تم تثبيت التطبيق على جهازك!' : 'تم إلغاء التثبيت');
+        } catch (e) { /* تجاهل */ }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('افتح قائمة المتصفح (⋮) ثم «تثبيت التطبيق» / «إضافة إلى الشاشة الرئيسية»');
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => { /* غير حرج */ });
+      });
+    }
+
+    /* ============================================================
+       الملف الشخصي للمطور
+       ============================================================ */
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { showToast('الملف المختار ليس صورة'); return; }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById('devAvatarImg');
+        const placeholder = document.getElementById('devAvatarPlaceholder');
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        showToast('تم تعيين صورة المؤسس والمطور بن عبد الله الهواري بنجاح! 🇩🇿');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* ============================================================
+       الإقلاع (بلا رسائل مزعجة)
+       ============================================================ */
+    handleCountryChange(true);
   </script>
 </body>
 </html>
