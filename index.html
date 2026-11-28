@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,6 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
     * {
@@ -66,11 +67,32 @@
       border-color: #34d399;
       box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15);
     }
+    /* ===== الوضع النهاري (Light Theme) ===== */
+    [data-theme="light"] body { background: #edf9f0 !important; color: #0f172a !important; }
+    [data-theme="light"] header { background: rgba(255, 255, 255, 0.94) !important; border-color: #bbf7d0 !important; box-shadow: 0 6px 30px rgba(16, 185, 129, 0.15) !important; }
+    [data-theme="light"] footer { background: #ffffff !important; border-color: #d1fae5 !important; color: #475569 !important; }
+    [data-theme="light"] .bg-slate-900\/90, [data-theme="light"] .bg-slate-900\/85, [data-theme="light"] .bg-slate-900\/80, [data-theme="light"] .bg-slate-900\/70, [data-theme="light"] .bg-slate-900\/60 { background: rgba(255, 255, 255, 0.92) !important; border-color: #d1fae5 !important; box-shadow: 0 8px 30px rgba(15, 118, 110, 0.10) !important; }
+    [data-theme="light"] .bg-slate-950, [data-theme="light"] .bg-slate-950\/90, [data-theme="light"] .bg-slate-950\/85, [data-theme="light"] .bg-slate-950\/80, [data-theme="light"] .bg-slate-950\/70, [data-theme="light"] .bg-slate-950\/60 { background: #f0fdf4 !important; border-color: #d1fae5 !important; }
+    [data-theme="light"] .bg-slate-800 { background: #ecfdf5 !important; color: #065f46 !important; border-color: #a7f3d0 !important; }
+    [data-theme="light"] .bg-slate-800:hover { background: #d1fae5 !important; }
+    [data-theme="light"] .text-white { color: #0f172a !important; }
+    [data-theme="light"] .text-slate-200, [data-theme="light"] .text-slate-300 { color: #1e293b !important; }
+    [data-theme="light"] .text-slate-400 { color: #475569 !important; }
+    [data-theme="light"] .text-slate-500 { color: #64748b !important; }
+    [data-theme="light"] .text-slate-600 { color: #475569 !important; }
+    [data-theme="light"] .border-white\/10, [data-theme="light"] .border-white\/5 { border-color: #d1fae5 !important; }
+    [data-theme="light"] .selection\:bg-emerald-500::selection { background: #a7f3d0 !important; }
+    [data-theme="light"] #toast { background: #ffffff !important; color: #065f46 !important; border-color: #6ee7b7 !important; box-shadow: 0 10px 40px rgba(6, 95, 70, 0.25) !important; }
+    [data-theme="light"] .select-dark { background: #ffffff !important; color: #065f46 !important; border-color: #6ee7b7 !important; }
+    [data-theme="light"] .placeholder\:text-slate-500::placeholder { color: #94a3b8 !important; }
+    [data-theme="light"] .tab-btn.text-slate-400 { color: #475569 !important; }
+    [data-theme="light"] .tab-btn.text-slate-400:hover { color: #065f46 !important; }
+
     @media print {
       body * {
         visibility: hidden;
       }
-      #printReportSection, #printReportSection * {
+      #printReportSection, #printReportSection *, #printEmergencySection, #printEmergencySection * {
         visibility: visible;
       }
       #printReportSection {
@@ -80,6 +102,17 @@
         width: 100%;
         background: white !important;
         color: black !important;
+      }
+      #printEmergencySection {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        direction: rtl;
+        font-family: 'Tajawal', sans-serif;
+        padding: 12px;
       }
     }
   </style>
@@ -101,7 +134,7 @@
               الترجمة والتواصل <span class="text-emerald-400">دي زاد</span> <span class="text-sm font-black px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">DZ 🇩🇿</span>
             </h1>
           </div>
-          <p class="text-xs text-slate-400 font-medium">المنصة الشاملة: صوت المسافر بالخارج، كتب ومذكرات الرياضة، والترجمة الفورية</p>
+          <p class="text-xs text-slate-400 font-medium" data-i18n="tagline">المنصة الشاملة: صوت المسافر بالخارج، كتب ومذكرات الرياضة، والترجمة الفورية</p>
         </div>
       </div>
 
@@ -115,8 +148,19 @@
 
         <!-- PWA Install Button -->
         <button onclick="installPWA()" id="installBtn" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 text-xs font-black shadow-lg shadow-emerald-500/20 transition active:scale-95 flex items-center gap-1.5">
-          <span>📲</span> تثبيت على الجوال
+          <span>📲</span> <span data-i18n="installBtn">تثبيت على الجوال</span>
         </button>
+
+        <!-- History & Favorites Drawer Toggle -->
+        <button onclick="toggleHistoryDrawer()" title="سجل الترجمات والمفضلة (يعمل دون اتصال)" aria-label="سجل الترجمات والمفضلة" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-xs font-black transition active:scale-95 flex items-center gap-1.5">
+          <span>⭐</span><span class="hidden sm:inline">السجل</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" onclick="toggleTheme()" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل المظهر" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 text-xs font-black transition active:scale-95">🌙</button>
+
+        <!-- UI Language Toggle (العربية / Français) -->
+        <button id="langToggleBtn" onclick="toggleUiLang()" title="Changer la langue de l'interface / تغيير لغة الواجهة" aria-label="Changer la langue" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 text-xs font-black transition active:scale-95">FR</button>
 
         <!-- Settings Button -->
         <button onclick="toggleSettingsModal()" title="إعدادات الترجمة (المزوّد والمفتاح)" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 text-xs font-black transition active:scale-95 flex items-center gap-1.5">
@@ -153,31 +197,43 @@
       <!-- 1. Arab Traveler Voice Abroad + Darija -->
       <button onclick="switchTab('traveler')" id="tab-traveler" class="tab-btn flex-1 min-w-[170px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 text-white shadow-lg shadow-emerald-500/25">
         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-        صوت المسافر والدارجة ✈️
+        <span data-i18n="tabTraveler">صوت المسافر والدارجة ✈️</span>
+      </button>
+
+      <!-- 1b. Conversation Mode (real two-way voice) -->
+      <button onclick="switchTab('conversation')" id="tab-conversation" class="tab-btn flex-1 min-w-[160px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all">
+        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+        <span data-i18n="tabConversation">محادثة فورية 💬</span>
       </button>
 
       <!-- 2. OCR Camera Scanner for Books & Memoirs -->
       <button onclick="switchTab('ocr-scanner')" id="tab-ocr-scanner" class="tab-btn flex-1 min-w-[170px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all">
         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-        ماسح الكتب والمذكرات 📷
+        <span data-i18n="tabOcr">ماسح الكتب والمذكرات 📷</span>
       </button>
 
       <!-- 3. Sports Books & Theses + Export to PDF -->
       <button onclick="switchTab('sports-books')" id="tab-sports-books" class="tab-btn flex-1 min-w-[170px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all">
         <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-        كتب ومذكرات وتصدير PDF 📄
+        <span data-i18n="tabSports">كتب ومذكرات وتصدير PDF 📄</span>
       </button>
 
       <!-- 4. Coach & Players Field Hub -->
       <button onclick="switchTab('coach-players')" id="tab-coach-players" class="tab-btn flex-1 min-w-[160px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all">
         <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-        تواصل المدربين واللاعبين ⚽
+        <span data-i18n="tabCoach">تواصل المدربين واللاعبين ⚽</span>
       </button>
 
       <!-- 5. General Smart Translation -->
       <button onclick="switchTab('general')" id="tab-general" class="tab-btn flex-1 min-w-[150px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
-        الترجمة الفورية العامة
+        <span data-i18n="tabGeneral">الترجمة الفورية العامة</span>
+      </button>
+
+      <!-- 6. Emergency Cards (offline) -->
+      <button onclick="switchTab('emergency')" id="tab-emergency" class="tab-btn flex-1 min-w-[150px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all">
+        <span class="text-base">🆘</span>
+        <span data-i18n="tabEmergency">بطاقات الطوارئ</span>
       </button>
 
     </div>
@@ -290,12 +346,73 @@
           </div>
 
           <div class="pt-4 border-t border-white/10 flex items-center gap-3">
+            <button onclick="copyTravelerOutput()" title="نسخ الترجمة" aria-label="نسخ الترجمة" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-white/10 flex items-center justify-center text-xl transition">📋</button>
+            <button onclick="shareTravelerOutput()" title="مشاركة الترجمة" aria-label="مشاركة" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-white/10 flex items-center justify-center text-xl transition">📤</button>
             <button onclick="speakTravelerTargetVoice()" class="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 text-slate-950 font-black text-sm shadow-xl active:scale-95 transition flex items-center justify-center gap-2">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
               انطق بصوت عالي ليسمعه أهل البلد 🔊
             </button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 1b. TAB: TWO-WAY CONVERSATION MODE -->
+    <section id="section-conversation" class="flex-1 flex flex-col gap-4 hidden">
+
+      <!-- Header + Target Country -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-900/90 to-emerald-950/30 border border-emerald-500/30 rounded-3xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-xl shrink-0">🗣️</div>
+          <div>
+            <h2 class="text-sm font-black text-white" data-i18n="convTitle">وضع المحادثة الحية ثنائية الاتجاه</h2>
+            <p class="text-xs text-slate-400" data-i18n="convSubtitle">اضغط ميكروفونك ← يتكلم بلغة البلد بصوت عالٍ. اضغط ميكروفون أهل البلد ← يتكلم لك بالعربية.</p>
+          </div>
+        </div>
+        <select id="convCountrySelect" class="select-dark !text-sm !px-4 !py-2.5 !rounded-2xl" aria-label="لغة المحاور"></select>
+      </div>
+
+      <!-- Split Conversation Panels -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+
+        <!-- أنت (العربية / الدارجة) -->
+        <div class="flex flex-col bg-slate-900/80 border border-emerald-500/30 rounded-3xl p-5 shadow-2xl gap-3 min-h-[340px]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-emerald-400">🇩🇿 أنت — العربية / الدارجة</span>
+            <span id="convStatusAr" class="text-[10px] text-slate-500 font-bold">جاهز</span>
+          </div>
+          <div id="convOutputAr" dir="rtl" class="flex-1 flex items-center text-xl font-bold text-white bg-slate-950/70 border border-white/5 rounded-2xl p-5 leading-relaxed">اضغط زر الميكروفون وتحدّث…</div>
+          <textarea id="convInputAr" rows="2" placeholder="أو اكتب بالعربية / الدارجة هنا…" class="w-full bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 custom-scrollbar"></textarea>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="convTranslate('ar')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-black shadow transition active:scale-95" data-i18n="convTranslateBtn">ترجم وانطق 🔊</button>
+            <button onclick="convSpeak('ar')" title="استمع بالعربية" aria-label="استمع بالعربية" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-white/10 flex items-center justify-center transition">🔊</button>
+            <button onclick="copyConversation('ar')" title="نسخ" aria-label="نسخ" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-white/10 flex items-center justify-center transition">📋</button>
+            <button onclick="starLastTranslation()" title="أضف الترجمة إلى المفضلة" aria-label="أضف للمفضلة" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 flex items-center justify-center transition">⭐</button>
+            <button id="convMicAr" onclick="toggleConvMic('ar')" aria-label="تحدث بالعربية" class="w-14 h-14 mr-auto rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 hover:from-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/30 flex items-center justify-center text-2xl active:scale-90 transition relative">
+              🎙️<span id="convMicPulseAr" class="hidden absolute inset-0 rounded-full border-4 border-emerald-400 pulse-mic pointer-events-none"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- أهل البلد (لغة الدولة المختارة) -->
+        <div class="flex flex-col bg-gradient-to-b from-slate-900 via-slate-900 to-emerald-950/20 border-2 border-emerald-500/40 rounded-3xl p-5 shadow-2xl gap-3 min-h-[340px]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-emerald-300"><span id="convTargetFlag">🇹🇷</span> أهل البلد — <span id="convTargetLangName">التركية</span></span>
+            <span id="convStatusTarget" class="text-[10px] text-slate-500 font-bold">ready / جاهز</span>
+          </div>
+          <div id="convOutputTarget" dir="ltr" class="flex-1 flex items-center text-xl font-bold text-emerald-100 bg-slate-950/70 border border-emerald-500/20 rounded-2xl p-5 leading-relaxed">Press the microphone and speak…</div>
+          <textarea id="convInputTarget" dir="ltr" rows="2" placeholder="Ou écrivez ici dans la langue locale…" class="w-full bg-slate-950/60 border border-white/10 rounded-2xl px-4 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 custom-scrollbar"></textarea>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="convTranslate('target')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-400 text-slate-950 text-xs font-black shadow transition active:scale-95" data-i18n="convTranslateBackBtn">ترجم إلى العربية 🔊</button>
+            <button onclick="convSpeak('target')" title="استمع باللغة المحلية" aria-label="استمع باللغة المحلية" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-white/10 flex items-center justify-center transition">🔊</button>
+            <button onclick="copyConversation('target')" title="نسخ" aria-label="نسخ" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-white/10 flex items-center justify-center transition">📋</button>
+            <button onclick="starLastTranslation()" title="أضف الترجمة إلى المفضلة" aria-label="أضف للمفضلة" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 flex items-center justify-center transition">⭐</button>
+            <button id="convMicTarget" onclick="toggleConvMic('target')" aria-label="تحدث بلغة البلد" class="w-14 h-14 mr-auto rounded-full bg-gradient-to-tr from-teal-500 to-emerald-400 hover:from-teal-400 text-slate-950 shadow-lg shadow-teal-500/30 flex items-center justify-center text-2xl active:scale-90 transition relative">
+              🎙️<span id="convMicPulseTarget" class="hidden absolute inset-0 rounded-full border-4 border-teal-300 pulse-mic pointer-events-none"></span>
+            </button>
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -515,13 +632,36 @@
           <p id="genOutputText" class="text-white text-lg leading-relaxed font-semibold flex-1" dir="auto">
             مرحباً بك في منصة «الترجمة والتواصل دي زاد 🇩🇿». اكتب نصًا بأي لغة من اللغات العشر ثم اضغط «ترجمة فورية».
           </p>
-          <div class="flex justify-end">
+          <div class="flex justify-end gap-2 flex-wrap">
+            <button onclick="copyGenOutput()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-white/10 text-xs font-bold transition flex items-center gap-1.5">📋 نسخ</button>
+            <button onclick="shareGenOutput()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-white/10 text-xs font-bold transition flex items-center gap-1.5">📤 مشاركة</button>
+            <button onclick="starLastTranslation()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-xs font-bold transition flex items-center gap-1.5">⭐ مفضلة</button>
             <button onclick="speakGen(document.getElementById('genOutputText').innerText, document.getElementById('genTargetLang').value)" class="px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition flex items-center gap-1.5">
               🔊 استمع للترجمة
             </button>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- 6. TAB: EMERGENCY CARDS (تعمل دون إنترنت) -->
+    <section id="section-emergency" class="flex-1 flex flex-col gap-4 hidden">
+
+      <div class="bg-gradient-to-r from-rose-950/60 via-slate-900 to-slate-900 border border-rose-500/30 rounded-3xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-500/10 text-rose-400 border border-rose-500/30 flex items-center justify-center text-xl shrink-0">🆘</div>
+          <div>
+            <h2 class="text-sm font-black text-white">بطاقات الطوارئ للمسافر <span class="text-rose-300">(تعمل دون إنترنت)</span></h2>
+            <p class="text-xs text-slate-400" data-i18n="emerSubtitle">اضغط «🔊 انطق» ليقرأها من يساعدك، أو «📋 نسخ» / «🖨️ طباعة». العبارات مخزّنة داخل التطبيق بكل اللغات.</p>
+          </div>
+        </div>
+        <select id="emergencyLang" onchange="renderEmergencyCards()" class="select-dark !text-sm !px-4 !py-2.5 !rounded-2xl" aria-label="لغة بطاقة الطوارئ"></select>
+      </div>
+
+      <div id="emergencyCards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <!-- نافذة الطباعة المؤقتة (تُملأ لحظة الطباعة فقط) -->
+      <div id="printEmergencySection" class="hidden" aria-hidden="true"></div>
     </section>
 
   </main>
@@ -642,6 +782,21 @@
       </div>
     </div>
   </div>
+
+  <!-- History & Favorites Drawer (سجل الترجمات — يعمل دون اتصال) -->
+  <div id="historyOverlay" onclick="toggleHistoryDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden" aria-hidden="true"></div>
+  <aside id="historyDrawer" role="dialog" aria-label="سجل الترجمات والمفضلة" class="fixed top-0 bottom-0 right-0 w-full max-w-md bg-slate-950/95 backdrop-blur-xl border-l border-emerald-500/30 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-5 border-b border-white/10 flex items-center justify-between gap-2">
+      <h2 class="text-base font-black text-amber-300 flex items-center gap-2">⭐ <span data-i18n="drawerTitle">سجل الترجمات والمفضلة</span> <span class="text-[9px] font-bold text-slate-500">محلي — دون إنترنت</span></h2>
+      <button onclick="toggleHistoryDrawer()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" aria-label="إغلاق السجل">✕</button>
+    </div>
+    <div class="p-4 flex items-center gap-2 border-b border-white/10">
+      <button id="filterAllBtn" onclick="setHistoryFilter('all')" class="px-4 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-black transition">الكل</button>
+      <button id="filterFavBtn" onclick="setHistoryFilter('fav')" class="px-4 py-1.5 rounded-full bg-slate-800 text-amber-300 text-xs font-black border border-amber-500/30 transition">⭐ المفضلة</button>
+      <button onclick="clearHistory()" class="mr-auto px-3 py-1.5 rounded-full bg-slate-800 text-rose-300 text-[10px] font-bold border border-rose-500/30 hover:bg-slate-700 transition">مسح السجل</button>
+    </div>
+    <div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar"></div>
+  </aside>
 
   <!-- Footer -->
   <footer class="border-t border-white/10 bg-slate-950/80 py-4 px-6 text-center text-xs text-slate-400">
@@ -915,14 +1070,16 @@
       renderTravelerLoading('جاري فهم الدارجة وترجمتها لـ' + c.name + '…');
       try {
         const translated = await translateText(input, 'ar', c.lang);
-        renderTravelerOutput(translated, '«ترجمة حية عبر MyMemory — اضغط زر الاستماع لينطقها آلياً بلغة ' + c.name + '»');
+        renderTravelerOutput(translated, '«ترجمة حية — اضغط زر الاستماع لينطقها آلياً بلغة ' + c.name + '»');
         speakGen(translated, c.lang);
+        recordTranslation('ar', c.lang, input, translated);
         showToast(`تمت الترجمة والنطق بلغة ${c.name} ${c.flag}`);
       } catch (err) {
         const offline = darijaOfflineLookup(input, c.lang);
         if (offline) {
           renderTravelerOutput(offline, '«عبارة محفوظة (وضع دون اتصال) — اضغط زر الاستماع»');
           speakGen(offline, c.lang);
+          recordTranslation('ar', c.lang, input, offline);
           showToast('لا يوجد اتصال — تم استخدام عبارة محفوظة');
         } else {
           renderTravelerOutput(input, '«تعذرت الترجمة — تحقق من الإنترنت ثم حاول مجددًا»');
@@ -1156,6 +1313,7 @@
       try {
         const translated = await translateText(extractedOcrText, source, target);
         box.innerText = translated;
+        recordTranslation(source, target, extractedOcrText, translated);
         showToast('تمت ترجمة النص المستخرج');
       } catch (err) {
         box.innerHTML = '<span class="text-rose-300">تعذرت الترجمة: ' + escapeHtml(err.message) + '</span>';
@@ -1175,6 +1333,7 @@
       try {
         const translated = await translateText(input, source, target);
         output.innerText = translated;
+        recordTranslation(source, target, input, translated);
         showToast('اكتملت الترجمة');
       } catch (err) {
         output.innerHTML = '<span class="text-rose-300">تعذرت الترجمة: ' + escapeHtml(err.message) + '</span>';
@@ -1212,6 +1371,7 @@
       try {
         const translated = await translateText(input, 'ar', 'en');
         resultEl.innerText = translated;
+        recordTranslation('ar', 'en', input, translated);
       } catch (err) {
         resultEl.innerHTML = '<span class="text-rose-300">تعذرت الترجمة: ' + escapeHtml(err.message) + '</span>';
       }
@@ -1238,6 +1398,7 @@
         const translated = await translateText(input, source, target);
         out.innerText = translated;
         out.dir = 'auto';
+        recordTranslation(source, target, input, translated);
         showToast('تمت الترجمة بنجاح');
       } catch (err) {
         out.innerHTML = '<span class="text-rose-300">تعذرت الترجمة: ' + escapeHtml(err.message) + '</span>';
@@ -1250,7 +1411,7 @@
        ============================================================ */
     function switchTab(tId) {
       stopOcrCamera(); // أوقف الكاميرا عند مغادرة تبويب المسح
-      ['traveler', 'ocr-scanner', 'sports-books', 'coach-players', 'general'].forEach(t => {
+      ['traveler', 'conversation', 'ocr-scanner', 'sports-books', 'coach-players', 'general', 'emergency'].forEach(t => {
         const sec = document.getElementById(`section-${t}`);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tId) {
@@ -1351,9 +1512,401 @@
     }
 
     /* ============================================================
+       النسخ والمشاركة (Web Share / Clipboard) + سجل الترجمات والمفضلة
+       ============================================================ */
+    const HISTORY_KEY = 'dz_history_v1';
+    const MAX_HISTORY = 60;
+    let lastTranslationRecord = null;
+    let historyFilter = 'all';
+
+    const LANG_FLAGS = { ar:'🇩🇿', en:'🇬🇧', fr:'🇫🇷', tr:'🇹🇷', es:'🇪🇸', de:'🇩🇪', it:'🇮🇹', zh:'🇨🇳', ja:'🇯🇵', ru:'🇷🇺' };
+    const LANG_NAMES_AR = { ar:'العربية', en:'الإنجليزية', fr:'الفرنسية', tr:'التركية', es:'الإسبانية', de:'الألمانية', it:'الإيطالية', zh:'الصينية', ja:'اليابانية', ru:'الروسية' };
+
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function saveHistory(list) {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY))); } catch (e) { /* التخزين ممتلئ — تجاهل */ }
+    }
+    function recordTranslation(sourceLang, targetLang, input, output) {
+      if (!input || !output) return null;
+      const rec = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        sourceLang, targetLang,
+        input: String(input).slice(0, 600),
+        output: String(output).slice(0, 2000),
+        ts: Date.now(), fav: false
+      };
+      const list = loadHistory();
+      list.unshift(rec);
+      saveHistory(list);
+      lastTranslationRecord = rec;
+      return rec;
+    }
+    function historyEntry(id) { return loadHistory().find(r => r.id === id); }
+
+    function toggleHistoryDrawer() {
+      const d = document.getElementById('historyDrawer');
+      const o = document.getElementById('historyOverlay');
+      const opening = d.classList.contains('translate-x-full');
+      d.classList.toggle('translate-x-full');
+      o.classList.toggle('hidden', !opening);
+      if (opening) renderHistory();
+    }
+    function setHistoryFilter(f) {
+      historyFilter = f;
+      const all = document.getElementById('filterAllBtn');
+      const fav = document.getElementById('filterFavBtn');
+      all.className = 'px-4 py-1.5 rounded-full text-xs font-black transition ' + (f === 'all' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 border border-white/10');
+      fav.className = 'px-4 py-1.5 rounded-full text-xs font-black transition ' + (f === 'fav' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-300 border border-amber-500/30');
+      renderHistory();
+    }
+    function timeAgo(ts) {
+      const s = Math.floor((Date.now() - ts) / 1000);
+      if (s < 60) return 'الآن';
+      const m = Math.floor(s / 60); if (m < 60) return 'منذ ' + m + ' د';
+      const h = Math.floor(m / 60); if (h < 24) return 'منذ ' + h + ' س';
+      return 'منذ ' + Math.floor(h / 24) + ' ي';
+    }
+    function renderHistory() {
+      const el = document.getElementById('historyList');
+      const all = loadHistory();
+      const list = historyFilter === 'fav' ? all.filter(r => r.fav) : all;
+      if (!list.length) {
+        el.innerHTML = '<div class="text-center py-12 text-slate-500 text-sm"><div class="text-4xl mb-3">' + (historyFilter === 'fav' ? '⭐' : '🗒️') + '</div>'
+          + (historyFilter === 'fav'
+              ? 'لا توجد عناصر مفضلة بعد.<br>اضغط ⭐ على أي ترجمة لحفظها هنا.'
+              : 'لا توجد ترجمات محفوظة بعد.<br>كل ترجمة تقوم بها ستظهر هنا تلقائيًا — وتعمل دون إنترنت.')
+          + '</div>';
+        return;
+      }
+      el.innerHTML = list.map(r => {
+        const sFlag = LANG_FLAGS[r.sourceLang] || '🏳️', tFlag = LANG_FLAGS[r.targetLang] || '🏳️';
+        return '<div class="bg-slate-900/80 border border-white/10 rounded-2xl p-4 space-y-2 shadow">'
+          + '<div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-bold"><span>' + sFlag + ' ' + escapeHtml(LANG_NAMES_AR[r.sourceLang] || r.sourceLang) + ' → ' + tFlag + ' ' + escapeHtml(LANG_NAMES_AR[r.targetLang] || r.targetLang) + '</span><span>' + timeAgo(r.ts) + '</span></div>'
+          + '<p class="text-xs text-slate-300" dir="auto">' + escapeHtml(r.input) + '</p>'
+          + '<p class="text-sm font-bold text-emerald-100 border-t border-white/5 pt-2" dir="auto">' + escapeHtml(r.output) + '</p>'
+          + '<div class="flex items-center gap-2 pt-1">'
+          + '<button onclick="toggleHistoryFavorite(\'' + r.id + '\')" title="مفضلة" aria-label="مفضلة" class="w-9 h-9 rounded-lg ' + (r.fav ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-400 border border-white/10') + ' transition">⭐</button>'
+          + '<button onclick="speakHistoryEntry(\'' + r.id + '\')" title="استمع" aria-label="استمع" class="w-9 h-9 rounded-lg bg-slate-800 text-emerald-300 border border-white/10 transition">🔊</button>'
+          + '<button onclick="copyHistoryEntry(\'' + r.id + '\')" title="نسخ" aria-label="نسخ" class="w-9 h-9 rounded-lg bg-slate-800 text-emerald-300 border border-white/10 transition">📋</button>'
+          + '</div></div>';
+      }).join('');
+    }
+    function toggleHistoryFavorite(id) {
+      const list = loadHistory();
+      const i = list.findIndex(r => r.id === id);
+      if (i > -1) { list[i].fav = !list[i].fav; saveHistory(list); renderHistory(); }
+    }
+    function starLastTranslation() {
+      if (!lastTranslationRecord) { showToast('لا توجد ترجمة حديثة لحفظها'); return; }
+      const list = loadHistory();
+      const i = list.findIndex(r => r.id === lastTranslationRecord.id);
+      if (i > -1) {
+        list[i].fav = !list[i].fav;
+        saveHistory(list);
+        lastTranslationRecord = list[i];
+        showToast(list[i].fav ? '⭐ أُضيفت إلى المفضلة' : 'أُزيلت من المفضلة');
+      }
+    }
+    function speakHistoryEntry(id) { const r = historyEntry(id); if (r) speakGen(r.output, r.targetLang); }
+    function copyHistoryEntry(id) { const r = historyEntry(id); if (r) copyText(r.output).then(ok => showToast(ok ? '📋 نُسخت الترجمة' : 'تعذر النسخ')); }
+    function clearHistory() {
+      if (confirm('مسح كل السجل نهائيًا؟ (ستُمسح المفضلة أيضًا)')) {
+        saveHistory([]);
+        renderHistory();
+        showToast('تم مسح السجل');
+      }
+    }
+
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0;top:0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) { /* تجاهل */ }
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
+    async function shareText(text, title) {
+      if (!text) { showToast('لا يوجد نص للمشاركة'); return; }
+      if (navigator.share) {
+        try { await navigator.share({ text, title: title || 'الترجمة والتواصل دي زاد 🇩🇿' }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; /* ألغى المستخدم */ }
+      }
+      if (await copyText(text)) showToast('📋 تم النسخ — الصقه حيث تريد');
+      else showToast('تعذر النسخ');
+    }
+    function elText(id, stripQuotes) {
+      const el = document.getElementById(id);
+      if (!el) return '';
+      let t = el.innerText.trim();
+      if (stripQuotes) t = t.replace(/^"|"$/g, '');
+      return t;
+    }
+    function copyTravelerOutput() { copyText(elText('travelerOutputText', true)).then(ok => showToast(ok ? '📋 نُسخت الترجمة' : 'تعذر النسخ')); }
+    function shareTravelerOutput() { shareText(elText('travelerOutputText', true)); }
+    function copyGenOutput() { copyText(elText('genOutputText')).then(ok => showToast(ok ? '📋 نُسخت الترجمة' : 'تعذر النسخ')); }
+    function shareGenOutput() { shareText(elText('genOutputText')); }
+
+    /* ============================================================
+       وضع المحادثة ثنائية الاتجاه (أنت ⇄ أهل البلد)
+       ============================================================ */
+    const CONV_LOCALES = { tr:'tr-TR', fr:'fr-FR', es:'es-ES', it:'it-IT', de:'de-DE', en:'en-US', zh:'zh-CN', ja:'ja-JP', ru:'ru-RU' };
+    const CONV_LANG_NAMES = { tr:'التركية', fr:'الفرنسية', es:'الإسبانية', it:'الإيطالية', de:'الألمانية', en:'الإنجليزية', zh:'الصينية', ja:'اليابانية', ru:'الروسية' };
+    let convRecognition = null;
+    let convListeningSide = null;
+
+    function populateConvCountries() {
+      const sel = document.getElementById('convCountrySelect');
+      const saved = (function(){ try { return localStorage.getItem('dz_conv_country') || 'tr'; } catch (e) { return 'tr'; } })();
+      sel.innerHTML = Object.keys(countryConfigs).map(k => {
+        const c = countryConfigs[k];
+        return '<option value="' + k + '"' + (k === saved ? ' selected' : '') + '>' + c.flag + ' ' + c.name + ' (' + c.lang + ')</option>';
+      }).join('');
+      updateConvTargetLabels();
+    }
+    function convCountry() {
+      const sel = document.getElementById('convCountrySelect');
+      return countryConfigs[sel.value] || countryConfigs['tr'];
+    }
+    function updateConvTargetLabels() {
+      const c = convCountry();
+      const flagEl = document.getElementById('convTargetFlag');
+      const nameEl = document.getElementById('convTargetLangName');
+      if (flagEl) flagEl.innerText = c.flag;
+      if (nameEl) nameEl.innerText = CONV_LANG_NAMES[c.lang] || c.lang;
+      try { localStorage.setItem('dz_conv_country', document.getElementById('convCountrySelect').value); } catch (e) { /* تجاهل */ }
+    }
+    function setConvListening(side, on) {
+      convListeningSide = on ? side : null;
+      const pulse = document.getElementById(side === 'ar' ? 'convMicPulseAr' : 'convMicPulseTarget');
+      const status = document.getElementById(side === 'ar' ? 'convStatusAr' : 'convStatusTarget');
+      if (pulse) pulse.classList.toggle('hidden', !on);
+      if (status) status.innerText = on ? '🎙️ يستمع…' : 'جاهز';
+    }
+    function toggleConvMic(side) {
+      if (!SpeechRecognitionImpl) { showToast('التعرف على الصوت غير مدعوم هنا — استخدم Chrome/Edge أو اكتب النص'); return; }
+      if (convListeningSide === side) { if (convRecognition) convRecognition.stop(); return; }
+      if (convRecognition) { try { convRecognition.stop(); } catch (e) { /* تجاهل */ } }
+
+      const c = convCountry();
+      convRecognition = new SpeechRecognitionImpl();
+      convRecognition.lang = side === 'ar' ? 'ar' : (CONV_LOCALES[c.lang] || 'en-US');
+      convRecognition.interimResults = false;
+      convRecognition.maxAlternatives = 1;
+      convRecognition.onstart = () => setConvListening(side, true);
+      convRecognition.onresult = ev => {
+        const transcript = ev.results[0][0].transcript;
+        const inputId = side === 'ar' ? 'convInputAr' : 'convInputTarget';
+        document.getElementById(inputId).value = transcript;
+        convTranslate(side);
+      };
+      convRecognition.onerror = ev => {
+        const map = { 'not-allowed': 'تم رفض صلاحية الميكروفون — فعّلها من المتصفح', 'no-speech': 'لم أسمع شيئًا — حاول مجددًا', 'audio-capture': 'لا يوجد ميكروفون متاح', 'network': 'التعرف على الصوت يحتاج إنترنت' };
+        showToast(map[ev.error] || ('خطأ في التعرف على الصوت: ' + ev.error));
+      };
+      convRecognition.onend = () => setConvListening(side, false);
+      try { convRecognition.start(); } catch (e) { setConvListening(side, false); showToast('تعذر تشغيل الميكروفون'); }
+    }
+    async function convTranslate(side) {
+      const c = convCountry();
+      const isAr = side === 'ar';
+      const inputEl = document.getElementById(isAr ? 'convInputAr' : 'convInputTarget');
+      const outputEl = document.getElementById(isAr ? 'convOutputTarget' : 'convOutputAr');
+      const input = inputEl.value.trim();
+      if (!input) { showToast(isAr ? 'تحدث أو اكتب بالعربية أولًا' : 'تحدث أو اكتب بلغة البلد أولًا'); return; }
+      const source = isAr ? 'ar' : c.lang;
+      const target = isAr ? c.lang : 'ar';
+      outputEl.innerHTML = '<span class="text-emerald-400 animate-pulse text-base">جاري الترجمة والنطق…</span>';
+      try {
+        const translated = await translateText(input, source, target);
+        outputEl.innerText = translated;
+        outputEl.dir = 'auto';
+        speakGen(translated, target);
+        recordTranslation(source, target, input, translated);
+      } catch (err) {
+        outputEl.innerHTML = '<span class="text-rose-300 text-base">تعذرت الترجمة: ' + escapeHtml(err.message) + '</span>';
+      }
+    }
+    function convSpeak(side) {
+      const isAr = side === 'ar';
+      const outEl = document.getElementById(isAr ? 'convOutputAr' : 'convOutputTarget');
+      const text = outEl.innerText.trim();
+      const placeholderAr = 'اضغط زر الميكروفون وتحدّث…';
+      if (!text || text === placeholderAr) return;
+      speakGen(text, isAr ? 'ar' : convCountry().lang);
+    }
+    function copyConversation(side) {
+      const isAr = side === 'ar';
+      const t = document.getElementById(isAr ? 'convOutputAr' : 'convOutputTarget').innerText.trim();
+      copyText(t).then(ok => showToast(ok ? '📋 نُسخت' : 'تعذر النسخ'));
+    }
+
+    /* ============================================================
+       بطاقات الطوارئ (تعمل دون إنترنت — عبارات مخزّنة محليًا)
+       ============================================================ */
+    const EMERGENCY_PHRASES = [
+      { icon: '🛂', ar: 'ضاع جواز سفري، أحتاج مساعدة', tr: 'Pasaportumu kaybettim, yardıma ihtiyacım var.', fr: "J'ai perdu mon passeport, j'ai besoin d'aide.", es: 'He perdido mi pasaporte, necesito ayuda.', it: 'Ho perso il passaporto, ho bisogno di aiuto.', de: 'Ich habe meinen Reisepass verloren, ich brauche Hilfe.', en: 'I lost my passport, I need help.', zh: '我的护照丢了，我需要帮助。', ja: 'パスポートをなくしました。助けが必要です。', ru: 'Я потерял паспорт, мне нужна помощь.' },
+      { icon: '🏥', ar: 'أحتاج طبيبًا أو مستشفى فورًا', tr: 'Acilen bir doktora veya hastaneye ihtiyacım var.', fr: "J'ai besoin d'un médecin ou d'un hôpital immédiatement.", es: 'Necesito un médico o un hospital inmediatamente.', it: "Ho bisogno di un medico o di un ospedale immediatamente.", de: 'Ich brauche sofort einen Arzt oder ein Krankenhaus.', en: 'I need a doctor or hospital immediately.', zh: '我需要立即看医生或去医院。', ja: 'すぐに医者か病院が必要です。', ru: 'Мне срочно нужен врач или больница.' },
+      { icon: '🚓', ar: 'اتصل بالشرطة من فضلك', tr: 'Lütfen polisi arayın.', fr: 'Appelez la police, s’il vous plaît.', es: 'Llame a la policía, por favor.', it: 'Chiami la polizia, per favore.', de: 'Bitte rufen Sie die Polizei.', en: 'Please call the police.', zh: '请报警。', ja: '警察を呼んでください。', ru: 'Пожалуйста, вызовите полицию.' },
+      { icon: '💊', ar: 'أنا مصاب بالسكري وأحتاج دواء أو أنسولين', tr: 'Diyabet hastasıyım, ilaca veya insüline ihtiyacım var.', fr: "Je suis diabétique, j'ai besoin de médicaments ou d'insuline.", es: 'Soy diabético, necesito medicación o insulina.', it: 'Sono diabetico, ho bisogno di medicine o insulina.', de: 'Ich bin Diabetiker und brauche Medikamente oder Insulin.', en: "I'm diabetic, I need medication or insulin.", zh: '我有糖尿病，我需要药或胰岛素。', ja: '糖尿病です。薬かインスリンが必要です。', ru: 'Я диабетик, мне нужно лекарство или инсулин.' },
+      { icon: '💳', ar: 'ضاعت محفظتي أو بطاقتي البنكية', tr: 'Cüzdanımı veya banka kartımı kaybettim.', fr: "J'ai perdu mon portefeuille ou ma carte bancaire.", es: 'He perdido mi cartera o mi tarjeta bancaria.', it: 'Ho perso il portafoglio o la carta bancaria.', de: 'Ich habe meinen Geldbeutel oder meine Bankkarte verloren.', en: 'I lost my wallet or my bank card.', zh: '我的钱包或银行卡丢了。', ja: '財布か銀行カードをなくしました。', ru: 'Я потерял кошелёк или банковскую карту.' },
+      { icon: '🗣️', ar: 'لا أستطيع التحدث بهذه اللغة، أرجو المعذرة', tr: 'Bu dili konuşamıyorum, özür dilerim.', fr: 'Je ne parle pas cette langue, excusez-moi.', es: 'No hablo este idioma, lo siento.', it: 'Non parlo questa lingua, mi dispiace.', de: 'Ich spreche diese Sprache nicht, Entschuldigung.', en: "I can't speak this language, sorry.", zh: '我不会说这种语言，对不起。', ja: 'この言語は話せません。すみません。', ru: 'Я не говорю на этом языке, извините.' }
+    ];
+
+    function populateEmergencyLang() {
+      const sel = document.getElementById('emergencyLang');
+      const saved = (function(){ try { return localStorage.getItem('dz_emergency_lang') || 'tr'; } catch (e) { return 'tr'; } })();
+      sel.innerHTML = Object.keys(countryConfigs).map(k => {
+        const c = countryConfigs[k];
+        return '<option value="' + k + '"' + (k === saved ? ' selected' : '') + '>' + c.flag + ' ' + c.name + '</option>';
+      }).join('');
+    }
+    function emergencyCountry() {
+      const sel = document.getElementById('emergencyLang');
+      return countryConfigs[sel.value] || countryConfigs['tr'];
+    }
+    function renderEmergencyCards() {
+      const sel = document.getElementById('emergencyLang');
+      try { localStorage.setItem('dz_emergency_lang', sel.value); } catch (e) { /* تجاهل */ }
+      const c = emergencyCountry();
+      const grid = document.getElementById('emergencyCards');
+      grid.innerHTML = EMERGENCY_PHRASES.map((item, i) => {
+        const translated = escapeHtml(item[c.lang] || item.en);
+        return '<div class="bg-slate-900/80 border border-rose-500/20 rounded-3xl p-4 sm:p-5 flex flex-col gap-2.5 shadow-xl">'
+          + '<div class="text-3xl">' + item.icon + '</div>'
+          + '<p class="text-base sm:text-lg font-black text-white leading-snug" dir="rtl">' + escapeHtml(item.ar) + '</p>'
+          + '<p class="text-sm sm:text-base font-bold text-rose-200 leading-snug border-t border-white/5 pt-2" dir="auto">' + translated + '</p>'
+          + '<div class="flex items-center gap-2 mt-auto pt-2 flex-wrap">'
+          + '<button onclick="speakEmergency(' + i + ')" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-black transition">🔊 انطق</button>'
+          + '<button onclick="copyEmergency(' + i + ')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-white/10 flex items-center justify-center transition" aria-label="نسخ">📋</button>'
+          + '<button onclick="toggleEmergencyQR(' + i + ')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 flex items-center justify-center text-xs font-black transition" aria-label="QR">QR</button>'
+          + '<button onclick="printEmergency(' + i + ')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 flex items-center justify-center transition" aria-label="طباعة">🖨️</button>'
+          + '</div>'
+          + '<div id="emergencyQR-' + i + '" class="hidden flex justify-center py-2 bg-white rounded-2xl"></div>'
+          + '</div>';
+      }).join('');
+    }
+    function speakEmergency(i) {
+      const c = emergencyCountry();
+      const item = EMERGENCY_PHRASES[i];
+      speakGen(item[c.lang] || item.en, c.lang);
+      showToast('🔊 ينطق: ' + c.name);
+    }
+    function copyEmergency(i) {
+      const c = emergencyCountry();
+      const item = EMERGENCY_PHRASES[i];
+      copyText(item.ar + '\n' + (item[c.lang] || item.en)).then(ok => showToast(ok ? '📋 نُسخت البطاقة' : 'تعذر النسخ'));
+    }
+    function toggleEmergencyQR(i) {
+      const el = document.getElementById('emergencyQR-' + i);
+      if (!el) return;
+      if (!el.classList.contains('hidden')) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      if (typeof QRCode === 'undefined') { showToast('مكتبة QR غير محملة — تحقق من الاتصال'); return; }
+      const c = emergencyCountry();
+      const item = EMERGENCY_PHRASES[i];
+      el.innerHTML = '';
+      new QRCode(el, { text: item.ar + '\n' + (item[c.lang] || item.en), width: 140, height: 140, correctLevel: QRCode.CorrectLevel.M });
+      el.classList.remove('hidden');
+    }
+    function printEmergency(i) {
+      const c = emergencyCountry();
+      const item = EMERGENCY_PHRASES[i];
+      const section = document.getElementById('printEmergencySection');
+      section.innerHTML = '<div style="text-align:center;border:4px solid #dc2626;border-radius:20px;padding:28px 20px;max-width:520px;margin:auto">'
+        + '<div style="font-size:15px;color:#b91c1c;font-weight:900;letter-spacing:3px">🆘 EMERGENCY — طوارئ</div>'
+        + '<div style="font-size:44px;margin:10px 0">' + item.icon + '</div>'
+        + '<h1 style="font-size:32px;margin:8px 0;color:#111827;line-height:1.35">' + escapeHtml(item[c.lang] || item.en) + '</h1>'
+        + '<p style="font-size:22px;color:#374151;margin:10px 0" dir="rtl">' + escapeHtml(item.ar) + '</p>'
+        + '<hr style="border:none;border-top:2px solid #e5e7eb;margin:14px 0">'
+        + '<p style="font-size:11px;color:#6b7280">DZ «الترجمة والتواصل دي زاد» — benabdallahhouari652-svg.github.io/translation_app_preview</p>'
+        + '</div>';
+      section.classList.remove('hidden');
+      window.print();
+      section.classList.add('hidden');
+    }
+
+    /* ============================================================
+       المظهر (ليلي / نهاري) + لغة الواجهة (العربية / Français)
+       ============================================================ */
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.innerText = t === 'light' ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const next = current === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('dz_theme', next); } catch (e) { /* تجاهل */ }
+      applyTheme(next);
+      showToast(next === 'light' ? '☀️ الوضع النهاري' : '🌙 الوضع الليلي');
+    }
+
+    const I18N_FR = {
+      tagline: "La plateforme tout-en-un : voix du voyageur à l'étranger, mémoires sportives et traduction instantanée",
+      installBtn: "Installer l'app",
+      settingsBtn: "Réglages",
+      tabTraveler: "Voyageur et Darija",
+      tabConversation: "Conversation en direct",
+      tabOcr: "Scanner OCR",
+      tabSports: "Livres sportifs et PDF",
+      tabCoach: "Entraîneurs et joueurs",
+      tabGeneral: "Traduction générale",
+      tabEmergency: "Fiches d'urgence",
+      convTitle: "Conversation en direct bilingue",
+      convSubtitle: "Appuyez sur votre micro → parle la langue du pays. Appuyez sur le micro du pays → parle en arabe.",
+      convTranslateBtn: "Traduire et parler 🔊",
+      convTranslateBackBtn: "Traduire vers l'arabe 🔊",
+      emerSubtitle: "Appuyez sur «🔊 Parler» pour la faire lire, ou «📋 Copier» / «🖨️ Imprimer». Les phrases sont hors-ligne.",
+      drawerTitle: "Historique et favoris"
+    };
+    function applyUiLang(lang) {
+      const isFr = lang === 'fr';
+      document.documentElement.lang = isFr ? 'fr' : 'ar';
+      document.documentElement.dir = isFr ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (!el.getAttribute('data-ar')) el.setAttribute('data-ar', el.innerText);
+        el.innerText = isFr ? (I18N_FR[key] || el.getAttribute('data-ar')) : el.getAttribute('data-ar');
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        const fr = I18N_FR[key];
+        if (isFr && fr) { if (!el.getAttribute('data-ar-placeholder')) el.setAttribute('data-ar-placeholder', el.placeholder); el.placeholder = fr; }
+        else if (!isFr && el.getAttribute('data-ar-placeholder')) el.placeholder = el.getAttribute('data-ar-placeholder');
+      });
+      const btn = document.getElementById('langToggleBtn');
+      if (btn) btn.innerText = isFr ? 'ع' : 'FR';
+    }
+    function toggleUiLang() {
+      const cur = (function(){ try { return localStorage.getItem('dz_ui_lang') || 'ar'; } catch (e) { return 'ar'; } })();
+      const next = cur === 'fr' ? 'ar' : 'fr';
+      try { localStorage.setItem('dz_ui_lang', next); } catch (e) { /* تجاهل */ }
+      applyUiLang(next);
+      showToast(next === 'fr' ? 'Interface en français 🇫🇷' : 'تم ضبط لغة الواجهة إلى العربية 🇩🇿');
+    }
+
+    function initExtra() {
+      populateConvCountries();
+      const convSel = document.getElementById('convCountrySelect');
+      if (convSel) convSel.addEventListener('change', updateConvTargetLabels);
+      populateEmergencyLang();
+      renderEmergencyCards();
+      applyTheme((function(){ try { return localStorage.getItem('dz_theme') || 'dark'; } catch (e) { return 'dark'; } })());
+      applyUiLang((function(){ try { return localStorage.getItem('dz_ui_lang') || 'ar'; } catch (e) { return 'ar'; } })());
+    }
+
+    /* ============================================================
        الإقلاع (بلا رسائل مزعجة)
        ============================================================ */
     handleCountryChange(true);
+    initExtra();
   </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* Service Worker — الترجمة والتواصل دي زاد 🇩🇿 (v2) */
-const CACHE_VERSION = 'dz-translate-v2';
+const CACHE_VERSION = 'dz-translate-v3';
 const APP_SHELL = [
   './',
   './index.html',
