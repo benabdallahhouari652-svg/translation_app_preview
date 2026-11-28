@@ -1,0 +1,18 @@
+# البيئة والأسرار
+.env
+.env.*
+*.local
+
+# التبعيات والبناء
+node_modules/
+dist/
+build/
+.vercel
+.netlify
+
+# أنظمة التشغيل والمحررات
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

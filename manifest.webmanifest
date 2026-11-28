@@ -1,0 +1,28 @@
+{
+  "name": "الترجمة والتواصل دي زاد 🇩🇿",
+  "short_name": "دي زاد DZ",
+  "description": "المنصة العربية الجزائرية للترجمة الفورية: صوت المسافر بالخارج، دارجة جزائرية، مذكرات وكتب علوم الرياضة، والترجمة الفورية — فكرة وتأسيس وتطوير بن عبد الله الهواري.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#059669",
+  "background_color": "#060d16",
+  "categories": ["education", "utilities", "travel"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
