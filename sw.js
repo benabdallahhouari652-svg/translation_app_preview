@@ -1,5 +1,5 @@
 /* Service Worker — الترجمة والتواصل دي زاد 🇩🇿 (v2) */
-const CACHE_VERSION = 'dz-translate-v3';
+const CACHE_VERSION = 'dz-translate-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -67,7 +67,7 @@ self.addEventListener('fetch', event => {
   }
 
   // CDN (Tailwind / الخطوط / Tesseract): Stale While Revalidate
-  const cdnHosts = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
+  const cdnHosts = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com'];
   if (cdnHosts.some(h => url.hostname === h)) {
     event.respondWith(
       caches.match(request).then(cached => {

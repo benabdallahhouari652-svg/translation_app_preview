@@ -52,6 +52,13 @@
       animation: scan-line 2s infinite ease-in-out;
       z-index: 5;
     }
+    .glossary-mark {
+      background: rgba(16, 185, 129, 0.28);
+      color: #a7f3d0;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
     .select-dark {
       background: #0f172a;
       color: #6ee7b7;
@@ -92,7 +99,7 @@
       body * {
         visibility: hidden;
       }
-      #printReportSection, #printReportSection *, #printEmergencySection, #printEmergencySection * {
+      #printReportSection, #printReportSection *, #printEmergencySection, #printEmergencySection *, #printThesisSection, #printThesisSection * {
         visibility: visible;
       }
       #printReportSection {
@@ -102,6 +109,19 @@
         width: 100%;
         background: white !important;
         color: black !important;
+      }
+      #printThesisSection {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        direction: rtl;
+        font-family: 'Tajawal', 'Noto Naskh Arabic', serif;
+        padding: 24px;
+        font-size: 13px;
+        line-height: 1.9;
       }
       #printEmergencySection {
         position: absolute;
@@ -216,6 +236,12 @@
       <button onclick="switchTab('sports-books')" id="tab-sports-books" class="tab-btn flex-1 min-w-[170px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all">
         <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
         <span data-i18n="tabSports">كتب ومذكرات وتصدير PDF 📄</span>
+      </button>
+
+      <!-- 3b. Sports Science Glossary (ar/fr/en) -->
+      <button onclick="switchTab('sports-glossary')" id="tab-sports-glossary" class="tab-btn flex-1 min-w-[160px] flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-slate-400 hover:text-white transition-all">
+        <span class="text-base">📖</span>
+        <span data-i18n="tabGlossary">معجم علوم الرياضة</span>
       </button>
 
       <!-- 4. Coach & Players Field Hub -->
@@ -478,6 +504,12 @@
                 <p class="text-slate-400">لم يتم استخراج أي نص بعد. اضغط «تشغيل الكاميرا» أو ارفع صورة صفحة كتاب/مذكرة، وسيظهر هنا النص الحقيقي المستخرج منها.</p>
               </div>
 
+              <!-- المصطلحات المكتشفة في النص -->
+              <div id="ocrGlossaryWrap" class="hidden space-y-1.5">
+                <p class="text-[10px] text-emerald-400 font-black">✨ مصطلحات علوم الرياضة المكتشفة في النص (اضغط لسماعها):</p>
+                <div id="ocrGlossaryChips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
               <!-- Translate extracted text -->
               <div class="flex flex-wrap items-center gap-2">
                 <select id="ocrSourceLang" class="select-dark" title="لغة النص الأصلي">
@@ -548,6 +580,70 @@
           </div>
         </div>
       </div>
+
+      <!-- ===== محرر المذكرة الكاملة + تصدير أكاديمي (APA) ===== -->
+      <div class="bg-slate-900/90 border border-amber-500/30 rounded-3xl p-4 sm:p-5 shadow-xl">
+        <button onclick="toggleThesisEditor()" id="thesisToggleBtn" class="w-full flex items-center justify-between gap-3 text-right" aria-expanded="false" aria-controls="thesisPanel">
+          <span class="text-xs sm:text-sm font-black text-amber-300 flex items-center gap-2">🎓 محرر المذكرة الكاملة + تصدير أكاديمي (DOCX · PDF · APA 7)</span>
+          <span id="thesisChevron" class="text-amber-300 text-lg transition-transform duration-300">▾</span>
+        </button>
+
+        <div id="thesisPanel" class="hidden pt-4 space-y-4">
+          <!-- بيانات الغلاف -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input id="thesisTitle" type="text" placeholder="عنوان المذكرة (مثال: تحليل الجهد البدني في كرة القدم)" class="bg-slate-950/70 border border-amber-500/20 rounded-xl px-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400">
+            <input id="thesisAuthor" type="text" placeholder="الطالب / الباحث" class="bg-slate-950/70 border border-amber-500/20 rounded-xl px-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400">
+            <input id="thesisInstitution" type="text" placeholder="المشرف / المؤسسة (اختياري)" class="bg-slate-950/70 border border-amber-500/20 rounded-xl px-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400">
+          </div>
+
+          <!-- المحرر -->
+          <textarea id="thesisEditor" rows="7" placeholder="جمّع هنا محتوى المذكرة المترجم… اضغط «➕ أضف الترجمة الحالية» بعد كل ترجمة، أو استورد ملف .txt من جهازك." class="w-full bg-slate-950/70 border border-white/10 rounded-2xl px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 custom-scrollbar leading-7"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="appendThesisOutput()" class="px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition">➕ أضف الترجمة الحالية</button>
+            <button onclick="document.getElementById('thesisFileInput').click()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 text-xs font-bold transition">📥 استورد ملف .txt</button>
+            <input type="file" id="thesisFileInput" accept=".txt,text/plain" class="hidden" onchange="importThesisFile(event)">
+            <button onclick="clearThesisEditor()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/30 text-xs font-bold transition">🗑️ مسح</button>
+            <span id="thesisWordCount" class="text-[10px] text-slate-500 font-bold mr-auto">0 كلمة</span>
+          </div>
+
+          <!-- مراجع APA -->
+          <div class="border-t border-white/10 pt-4 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-black text-amber-300">📚 المراجع (تُنسَّق تلقائيًا بصيغة APA 7 — أبجدي حسب اسم المؤلف)</span>
+              <button onclick="addApaRefRow()" class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition">➕ أضف مرجعًا</button>
+            </div>
+            <div id="apaRefsList" class="space-y-2"></div>
+          </div>
+
+          <!-- أزرار التصدير -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="printThesis()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-emerald-400 text-slate-950 font-black text-xs shadow-lg transition active:scale-95 flex items-center gap-2"><span>🖨️</span> PDF أكاديمي (APA)</button>
+            <button onclick="exportThesisDocx()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-500 text-white font-black text-xs shadow-lg transition active:scale-95 flex items-center gap-2"><span>📥</span> تصدير DOCX (Word)</button>
+            <p class="text-[10px] text-slate-500">APA بصيغته القياسية التقريبية — راجع الاقتباسات النهائية قبل التسليم.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- قسم الطباعة المؤقت للتقرير الأكاديمي (يُملأ لحظة الطباعة) -->
+      <div id="printThesisSection" class="hidden" aria-hidden="true"></div>
+    </section>
+
+    <!-- 3b. TAB: SPORTS SCIENCE GLOSSARY (معجم علوم الرياضة — ar/fr/en) -->
+    <section id="section-sports-glossary" class="flex-1 flex flex-col gap-4 hidden">
+      <div class="bg-gradient-to-r from-slate-900 via-slate-900/90 to-amber-950/20 border border-amber-500/30 rounded-3xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">📖</div>
+          <div>
+            <h2 class="text-sm font-black text-white">معجم علوم الرياضة <span class="text-amber-300">عربي ← فرنسي ← إنجليزي</span></h2>
+            <p class="text-xs text-slate-400">ابحث بأي لغة (بدون تشكيل) — مفردات الفسيولوجيا والتدريب والقياس والتكتيك أولًا بأول.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="glossaryCount" class="text-[10px] font-black text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-2 py-1">—</span>
+          <input id="glossarySearch" oninput="renderGlossary()" type="text" placeholder="ابحث: العتبة، VO2max، seuil…" class="w-56 bg-slate-950 text-amber-200 placeholder:text-slate-500 text-xs px-4 py-2.5 rounded-2xl border border-amber-500/40 focus:outline-none focus:border-amber-400">
+        </div>
+      </div>
+      <div id="glossaryGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
     </section>
 
     <!-- 4. TAB: COACH & PLAYERS LIVE FIELD COMMUNICATION -->
@@ -1255,6 +1351,10 @@
 
       translationBox.classList.add('hidden');
       translationBox.innerText = '';
+      const gw = document.getElementById('ocrGlossaryWrap');
+      const gc = document.getElementById('ocrGlossaryChips');
+      if (gw) gw.classList.add('hidden');
+      if (gc) gc.innerHTML = '';
       extractedOcrText = '';
       conf.innerText = 'جاري المسح…';
       laser.classList.remove('hidden');
@@ -1291,7 +1391,8 @@
           return;
         }
         extractedOcrText = text;
-        out.innerHTML = text.split(/\n{2,}|\r?\n/).filter(l => l.trim()).map(l => '<p>' + escapeHtml(l.trim()) + '</p>').join('');
+        out.innerHTML = text.split(/\n{2,}|\r?\n/).filter(l => l.trim()).map(l => '<p>' + highlightGlossaryInHtml(escapeHtml(l.trim())) + '</p>').join('');
+        renderGlossaryChips(text);
         showToast('✅ تم استخراج النص من الصورة بنجاح');
       } catch (err) {
         laser.classList.add('hidden');
@@ -1411,7 +1512,7 @@
        ============================================================ */
     function switchTab(tId) {
       stopOcrCamera(); // أوقف الكاميرا عند مغادرة تبويب المسح
-      ['traveler', 'conversation', 'ocr-scanner', 'sports-books', 'coach-players', 'general', 'emergency'].forEach(t => {
+      ['traveler', 'conversation', 'ocr-scanner', 'sports-books', 'sports-glossary', 'coach-players', 'general', 'emergency'].forEach(t => {
         const sec = document.getElementById(`section-${t}`);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tId) {
@@ -1833,6 +1934,313 @@
     }
 
     /* ============================================================
+       معجم علوم الرياضة (ar / fr / en) — يعمل دون إنترنت
+       ============================================================ */
+    const SPORTS_GLOSSARY = [
+      { ar: 'الحد الأقصى لاستهلاك الأكسجين (VO2max)', fr: 'VO2 max', en: 'VO2 max', def: 'أقصى كمية أكسجين يستهلكها الجسم في الدقيقة' },
+      { ar: 'العتبة اللاهوائية', fr: 'seuil anaérobie', en: 'anaerobic threshold', def: 'النقطة التي يبدأ عندها تراكم حمض اللاكتيك بسرعة' },
+      { ar: 'العتبة الهوائية', fr: 'seuil aérobie', en: 'aerobic threshold', def: 'أدنى شدة يستفيد منها الجسم عبر المسار الهوائي' },
+      { ar: 'عتبة حمض اللاكتيك', fr: 'seuil lactate', en: 'lactate threshold', def: 'شدة الجهد عند تراكم اللاكتات بسرعة' },
+      { ar: 'التدريب الفتري عالي الكثافة (HIIT)', fr: 'entraînement fractionné de haute intensité', en: 'high-intensity interval training (HIIT)', def: 'تناوب فترات جهد قصير شديد مع راحة' },
+      { ar: 'الحمل التدريبي', fr: "charge d'entraînement", en: 'training load', def: 'مجموع الجرعات البدنية والنفسية المفروضة' },
+      { ar: 'حجم التدريب', fr: "volume d'entraînement", en: 'training volume', def: 'مجموع زمن وتكرارات الوحدات' },
+      { ar: 'شدة التدريب', fr: "intensité d'entraînement", en: 'training intensity', def: 'درجة صعوبة الجرعة التدريبية' },
+      { ar: 'تكرار التدريب', fr: "fréquence d'entraînement", en: 'training frequency', def: 'عدد الوحدات في الأسبوع' },
+      { ar: 'الكثافة النسبية', fr: 'densité relative', en: 'relative density', def: 'نسبة زمن العمل إلى زمن الراحة' },
+      { ar: 'الفاصل التدريبي', fr: "intervalle d'entraînement", en: 'training interval', def: 'فترات الجهد والراحة المتناوبة' },
+      { ar: 'مبدأ الخصوصية', fr: 'spécificité', en: 'specificity', def: 'التكيف يكون خاصًا بالجهد المؤدى' },
+      { ar: 'مبدأ التدرج', fr: 'progression', en: 'progression', def: 'زيادة الجرعات تدريجيًا حسب التكيف' },
+      { ar: 'مبدأ الحمل الزائد', fr: 'surcharge', en: 'overload', def: 'تجاوز ما اعتاد عليه الجسم لإحداث التكيف' },
+      { ar: 'مبدأ الفردية', fr: 'individualisation', en: 'individualization', def: 'تخصيص الجرعات حسب إمكانات اللاعب' },
+      { ar: 'التكيف الفسيولوجي', fr: 'adaptation physiologique', en: 'physiological adaptation', def: 'تعديلات الجسم بعد تدريب منتظم' },
+      { ar: 'الاستشفاء', fr: 'récupération', en: 'recovery', def: 'تعويض الجسم لمخزونه بعد الجهد' },
+      { ar: 'الإفراط الوظيفي في الحمل', fr: 'surentraînement fonctionnel', en: 'functional overreaching', def: 'إرهاق مؤقت يتحول لتكيف بعد الراحة' },
+      { ar: 'الإرهاق المزمن (Overtraining)', fr: 'syndrome de surentraînement', en: 'overtraining syndrome', def: 'إجهاد مزمن يخفض الأداء ويمنع الاستشفاء' },
+      { ar: 'القدرة الهوائية', fr: 'capacité aérobie', en: 'aerobic capacity', def: 'كفاءة الجسم في استخدام الأكسجين طويلًا' },
+      { ar: 'الأيض اللاهوائي', fr: 'métabolisme anaérobie', en: 'anaerobic metabolism', def: 'إنتاج الطاقة دون أكسجين' },
+      { ar: 'نظام الطاقة الفوسفاتي', fr: 'filière des phosphagènes', en: 'phosphagen system', def: 'مصدر الطاقة الأول — أقصى شدة ~10 ثوانٍ' },
+      { ar: 'نظام طاقة اللاكتيك (الغلايكولي)', fr: 'filière lactique', en: 'glycolytic system', def: 'مصدر طاقة الشدات 30–120 ثانية' },
+      { ar: 'النظام الهوائي', fr: 'filière aérobie', en: 'aerobic system', def: 'مصدر الطاقة للجهود الطويلة المتوسطة' },
+      { ar: 'مخزون الجليكوجين', fr: 'réserves de glycogène', en: 'glycogen stores', def: 'وقود العضلات والكبد من الغلوكوز' },
+      { ar: 'التحلل الغلايكولي', fr: 'glycolyse', en: 'glycolysis', def: 'تحلل الغلوكوز لإنتاج الطاقة' },
+      { ar: 'الأكسدة', fr: 'oxydation', en: 'oxidation', def: 'حرق الطاقة بالأكسجين داخل الميتوكوندريا' },
+      { ar: 'معدل ضربات القلب الأقصى', fr: 'fréquence cardiaque maximale', en: 'maximal heart rate', def: 'أعلى عدد نبضات في الدقيقة' },
+      { ar: 'الجهد دون الأقصى', fr: 'effort sous-maximal', en: 'submaximal effort', def: 'جهد دون أقصى طاقة ممكنة' },
+      { ar: 'الحمل الذروي', fr: "charge d'affûtage", en: 'tapering load', def: 'تخفيف الجرعات قبل المنافسة الكبرى' },
+      { ar: 'ذروة الأداء', fr: 'pic de forme', en: 'peak performance', def: 'أفضل نسخة بدنية وفنية في الموسم' },
+      { ar: 'التقويم التدريبي', fr: 'périodisation', en: 'periodization', def: 'تقسيم الموسم لمراحل إعدادية ومنافسية وانتقالية' },
+      { ar: 'فترة الإعداد', fr: 'période préparatoire', en: 'preparatory period', def: 'المرحلة العامة والتخصصية قبل المنافسات' },
+      { ar: 'الفترة الانتقالية', fr: 'période de transition', en: 'transition period', def: 'الراحة النشطة بعد نهاية الموسم' },
+      { ar: 'الراحة النشطة', fr: 'récupération active', en: 'active recovery', def: 'جهد خفيف لتسريع الاستشفاء' },
+      { ar: 'الجهد المتقطع (التكراري)', fr: 'récupération incomplète', en: 'incomplete recovery', def: 'تكرارات سريعة مع راحة غير كاملة' },
+      { ar: 'الجهد المتواصل', fr: 'effort continu', en: 'continuous exercise', def: 'جهد ثابت دون توقف' },
+      { ar: 'التحضير العام', fr: 'préparation physique générale', en: 'general physical preparation', def: 'بناء قاعدة بدنية شاملة' },
+      { ar: 'التحضير الخاص', fr: 'préparation physique spécifique', en: 'specific physical preparation', def: 'تخصيص اللياقة للعبة المستهدفة' },
+      { ar: 'اختبار صافرة (البييب)', fr: 'test navette', en: 'beep test', def: 'قياس اللياقة الهوائية تصاعديًا' },
+      { ar: 'اختبار 20 متر متقطع', fr: 'test navette 20 m', en: '20-m shuttle run', def: 'الجري المتردد بين خطين بإيقاع متدرج' },
+      { ar: 'اختبار 1RM', fr: 'test à une répétition maximale', en: 'one-repetition maximum (1RM)', def: 'أقصى وزن يُرفع مرة واحدة' },
+      { ar: 'القفز العمودي (سارجان)', fr: 'saut vertical (test de Sargent)', en: 'vertical jump test', def: 'قياس القوة المتفجرة للأرجل' },
+      { ar: 'اختبار الممسكة اليدوية', fr: 'force de préhension', en: 'grip strength test', def: 'قياس قوة القبضة' },
+      { ar: 'سرعة رد الفعل', fr: 'temps de réaction', en: 'reaction time', def: 'الزمن بين الإشارة والاستجابة' },
+      { ar: 'المرونة', fr: 'flexibilité', en: 'flexibility', def: 'مدى الحركة داخل المفصل' },
+      { ar: 'التوازن', fr: 'équilibre', en: 'balance', def: 'تثبيت وضعية الجسم ساكنًا ومتحركًا' },
+      { ar: 'الرشاقة', fr: 'agilité', en: 'agility', def: 'تغيير الاتجاه بسرعة دون فقدان السيطرة' },
+      { ar: 'السرعة القصوى', fr: 'vitesse maximale', en: 'maximal speed', def: 'أقصى سرعة انتقالية' },
+      { ar: 'القوة المتفجرة', fr: 'puissance / force explosive', en: 'explosive power', def: 'أقصى قوة في أقصر زمن' },
+      { ar: 'القوة القصوى', fr: 'force maximale', en: 'maximal strength', def: 'أعلى قوة ممكنة ضد مقاومة' },
+      { ar: 'القوة المميزة بالسرعة', fr: 'force vitesse', en: 'speed-strength', def: 'القوة المعبّرة بسرعة الأداء' },
+      { ar: 'التحمل العضلي', fr: 'endurance musculaire', en: 'muscular endurance', def: 'مقاومة العضلة للإجهاد المتكرر' },
+      { ar: 'اللياقة القلبية التنفسية', fr: 'capacité cardiorespiratoire', en: 'cardiorespiratory fitness', def: 'كفاءة القلب والرئتين في الجهد' },
+      { ar: 'النضج البيولوجي', fr: 'maturité biologique', en: 'biological maturity', def: 'درجة النضج الهيكلي والوظيفي' },
+      { ar: 'العمر البيولوجي', fr: 'âge biologique', en: 'biological age', def: 'العمر حسب النضج لا حسب الميلاد' },
+      { ar: 'ذروة سرعة النمو (PHV)', fr: 'pic de vélocité de croissance', en: 'peak height velocity', def: 'أقصى سرعة نمو جسدي في المراهقة' },
+      { ar: 'النمط الجسدي (صوماتايب)', fr: 'somatotype', en: 'somatotype', def: 'البنية الجسدية: نحيف/عضلي/سمين' },
+      { ar: 'الضغط العالي', fr: 'pressing haut', en: 'high press', def: 'الضغط على حامل الكرة مبكرًا في مناطق الخصم' },
+      { ar: 'الضغط المضاد', fr: 'contre-pressing', en: 'counter-pressing', def: 'الضغط فور فقدان الكرة لاسترجاعها' },
+      { ar: 'التحويل الدفاعي الهجومي', fr: 'transition défense-attaque', en: 'attacking transition', def: 'الانتقال السريع بعد الاسترجاع' },
+      { ar: 'بناء اللعب من الخلف', fr: 'construction du jeu', en: 'build-up play', def: 'بناء الهجمة من الحارس والمدافعين' },
+      { ar: 'التمريرة الحاسمة', fr: 'passe clé', en: 'key pass', def: 'تمريرة تسبق التسجيل مباشرة' },
+      { ar: 'التمركز', fr: 'positionnement', en: 'positioning', def: 'الموقع المثالي للاعب داخل الملعب' },
+      { ar: 'التغطية الدفاعية', fr: 'couverture défensive', en: 'defensive cover', def: 'تغطية زميل متقدم من خلفه' },
+      { ar: 'اللعب بين الخطوط', fr: 'jeu entre les lignes', en: 'playing between lines', def: 'التموضع في الفراغ بين خطوط الخصم' },
+      { ar: 'خلق الفراغ', fr: "création d'espaces", en: 'space creation', def: 'تحريك الخصم لإفساح مجال اللعب' },
+      { ar: 'الركض المتداخل (أوفرلاب)', fr: 'course de dédoublement', en: 'overlapping run', def: 'اجتياز الظهير للمهاجم من خلفه' },
+      { ar: 'الكتلة المنخفضة', fr: 'bloc bas', en: 'low block', def: 'التراجع الجماعي للدفاع قرب المرمى' },
+      { ar: 'الهجمة المرتدة', fr: 'contre-attaque', en: 'counter-attack', def: 'الهجوم السريع بعد استرجاع الكرة' },
+      { ar: 'الاستحواذ', fr: 'possession du ballon', en: 'ball possession', def: 'نسبة الكرة في امتلاك الفريق' },
+      { ar: 'الأهداف المتوقعة (xG)', fr: 'buts attendus (xG)', en: 'expected goals (xG)', def: 'احتمال تحول فرصة إلى هدف' },
+      { ar: 'الشد العضلي', fr: 'élongation musculaire', en: 'muscle strain', def: 'تمدد زائد لألياف العضلة دون تمزق كامل' },
+      { ar: 'تمزق العضلة', fr: 'déchirure musculaire', en: 'muscle tear', def: 'تمزق الألياف العضلية جزئيًا أو كليًا' },
+      { ar: 'الالتواء', fr: 'entorse', en: 'sprain', def: 'إصابة الرباط حول المفصل' },
+      { ar: 'الإجهاد الحراري', fr: 'contrainte thermique', en: 'heat stress', def: 'خطر ارتفاع حرارة الجسم أثناء الجهد' },
+      { ar: 'الإصلاح بالتبريد', fr: 'cryothérapie', en: 'cryotherapy', def: 'استشفاء بالثلج والماء البارد' },
+      { ar: 'التدليك الرياضي', fr: 'massage sportif', en: 'sports massage', def: 'تقنية يدوية لتسريع الاستشفاء' },
+      { ar: 'التحمية', fr: 'échauffement', en: 'warm-up', def: 'تجهيز الجهاز العصبي والعضلي قبل الجهد' },
+      { ar: 'التهدئة', fr: 'retour au calme', en: 'cool-down', def: 'العودة التدريجية للراحة بعد الجهد' },
+      { ar: 'التعب المحلي', fr: 'fatigue locale', en: 'localized fatigue', def: 'إرهاق عضلي موضعي دون الجهاز العصبي' },
+      { ar: 'التعب المركزي', fr: 'fatigue centrale', en: 'central fatigue', def: 'انخفاض الإرادة العصبية للجهد' },
+      { ar: 'الإحساس بالجهد (RPE)', fr: 'effort perçu (RPE)', en: 'rating of perceived exertion (RPE)', def: 'تقدير اللاعب الشخصي للمجهود من 1 إلى 10' },
+      { ar: 'الجرعة التدريبية', fr: 'charge unitaire', en: 'training dose', def: 'الجرعة المفردة داخل الوحدة التدريبية' },
+      { ar: 'التمريرة العرضية', fr: 'centre', en: 'cross', def: 'تمريرة من الجناح نحو منطقة الجزاء' },
+      { ar: 'التحول يمين-يسار', fr: 'changement de côté', en: 'switch of play', def: 'نقل اللعب من جهة الملعب لأخرى' },
+      { ar: 'المسافة بين الخطوط', fr: 'hauteur du bloc', en: 'block height', def: 'موضع خطوط الفريق نسبيًا (عالٍ/منخفض)' },
+      { ar: 'الضغط العكسي فور الفقدان', fr: 'contre-pressing immédiat', en: 'immediate counter-press', def: 'ضغط خاطف خلال 6 ثوانٍ بعد الفقدان' }
+    ];
+
+    function normalizeSearch(s) {
+      return String(s || '').toLowerCase()
+        .replace(/[\u064B-\u0652\u0670]/g, '')
+        .replace(/[أإآا]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .trim();
+    }
+    function renderGlossary() {
+      const input = document.getElementById('glossarySearch');
+      const grid = document.getElementById('glossaryGrid');
+      const countEl = document.getElementById('glossaryCount');
+      if (!input || !grid) return;
+      const q = normalizeSearch(input.value);
+      const hits = !q ? SPORTS_GLOSSARY : SPORTS_GLOSSARY.filter(item =>
+        [item.ar, item.fr, item.en, item.def].some(t => normalizeSearch(t).includes(q))
+      );
+      countEl.innerText = hits.length + ' مصطلحًا';
+      if (!hits.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12 text-slate-500"><div class="text-4xl mb-3">🔍</div>لا توجد نتيجة لـ «' + escapeHtml(q) + '»<br><span class="text-xs">جرّب: العتبة، HIIT، seuil anaérobie، VO2max…</span></div>';
+        return;
+      }
+      grid.innerHTML = hits.map(item => {
+        const idx = SPORTS_GLOSSARY.indexOf(item);
+        return '<div class="bg-slate-900/70 border border-amber-500/15 rounded-2xl p-4 shadow hover:border-amber-500/40 transition flex flex-col gap-1.5">'
+          + '<p class="text-sm sm:text-base font-black text-amber-200 leading-snug" dir="rtl">' + escapeHtml(item.ar) + '</p>'
+          + '<p class="text-xs text-slate-300" dir="auto"><span class="text-sky-400 font-black">FR</span> ' + escapeHtml(item.fr) + '</p>'
+          + '<p class="text-xs text-slate-400" dir="ltr"><span class="text-emerald-400 font-black">EN</span> ' + escapeHtml(item.en) + '</p>'
+          + '<p class="text-[10px] text-slate-500 leading-4 border-t border-white/5 pt-1.5" dir="rtl">' + escapeHtml(item.def) + '</p>'
+          + '<div class="flex items-center gap-1.5 mt-auto pt-1.5">'
+          + '<button onclick="speakGlossaryTerm(' + idx + ', \'fr\')" class="px-2 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-white/10 text-[10px] font-bold transition" title="نطق فرنسي">FR 🔊</button>'
+          + '<button onclick="speakGlossaryTerm(' + idx + ', \'en\')" class="px-2 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-white/10 text-[10px] font-bold transition" title="نطق إنجليزي">EN 🔊</button>'
+          + '<button onclick="copyGlossaryTerm(' + idx + ')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-white/10 text-xs transition" title="نسخ المصطلح باللغات الثلاث" aria-label="نسخ">📋</button>'
+          + '</div></div>';
+      }).join('');
+    }
+    function speakGlossaryTerm(i, lang) { const item = SPORTS_GLOSSARY[i]; if (item) speakGen(item[lang] || item.en, lang); }
+    function copyGlossaryTerm(i) {
+      const item = SPORTS_GLOSSARY[i];
+      if (item) copyText(item.ar + ' | ' + item.fr + ' | ' + item.en).then(ok => showToast(ok ? '📋 نُسخ المصطلح باللغات الثلاث' : 'تعذر النسخ'));
+    }
+
+    /* ============================================================
+       تظليل مصطلحات المعجم داخل نتائج OCR + رقائق قابلة للنطق
+       ============================================================ */
+    function highlightGlossaryInHtml(escapedHtml) {
+      let out = escapedHtml;
+      const flat = [];
+      SPORTS_GLOSSARY.forEach(i => { flat.push(i.en, i.fr, i.ar); });
+      flat.sort((a, b) => b.length - a.length);
+      for (const t of flat) {
+        if (!t || t.length < 4) continue;
+        const safe = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        try { out = out.replace(new RegExp('(' + safe + ')', 'gi'), '<mark class="glossary-mark">$1</mark>'); } catch (e) { /* تجاهل */ }
+      }
+      return out;
+    }
+    function renderGlossaryChips(text) {
+      const wrap = document.getElementById('ocrGlossaryWrap');
+      const chips = document.getElementById('ocrGlossaryChips');
+      if (!wrap || !chips) return;
+      const lower = String(text).toLowerCase();
+      const found = [];
+      const seen = new Set();
+      for (const item of SPORTS_GLOSSARY) {
+        let matched = null;
+        for (const key of ['en', 'fr', 'ar']) {
+          const t = item[key];
+          if (!t) continue;
+          if (lower.includes(t.toLowerCase()) && !seen.has(t.toLowerCase())) { matched = { t, lang: key }; break; }
+        }
+        if (matched) { seen.add(matched.t.toLowerCase()); found.push(matched); }
+        if (found.length >= 14) break;
+      }
+      if (!found.length) { wrap.classList.add('hidden'); chips.innerHTML = ''; return; }
+      chips.innerHTML = found.map(f =>
+        '<button onclick="speakGen(this.dataset.t, this.dataset.lang)" data-t="' + escapeHtml(f.t) + '" data-lang="' + f.lang + '" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold transition">🔊 ' + escapeHtml(f.t) + '</button>'
+      ).join('');
+      wrap.classList.remove('hidden');
+    }
+
+    /* ============================================================
+       محرر المذكرة الكاملة + تصدير أكاديمي (PDF / DOCX / APA 7)
+       ============================================================ */
+    function toggleThesisEditor() {
+      const panel = document.getElementById('thesisPanel');
+      const chevron = document.getElementById('thesisChevron');
+      const btn = document.getElementById('thesisToggleBtn');
+      const opening = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      if (chevron) chevron.style.transform = opening ? 'rotate(180deg)' : '';
+      if (btn) btn.setAttribute('aria-expanded', String(opening));
+      if (opening && !document.getElementById('apaRefsList').children.length) addApaRefRow();
+    }
+    function updateThesisWordCount() {
+      const t = document.getElementById('thesisEditor').value.trim();
+      document.getElementById('thesisWordCount').innerText = (t ? t.split(/\s+/).length : 0) + ' كلمة';
+    }
+    function appendThesisOutput() {
+      const current = document.getElementById('sportDocOutput').innerText.trim();
+      if (!current) { showToast('لا يوجد نص مترجم لإضافته بعد'); return; }
+      const editor = document.getElementById('thesisEditor');
+      editor.value = editor.value.trim() ? editor.value.trim() + '\n\n' + current : current;
+      updateThesisWordCount();
+      showToast('➕ أُضيفت الترجمة إلى المذكرة');
+    }
+    function importThesisFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const cur = document.getElementById('thesisEditor');
+        cur.value = (cur.value.trim() ? cur.value.trim() + '\n\n' : '') + String(ev.target.result || '');
+        updateThesisWordCount();
+        showToast('📥 تم استيراد «' + f.name + '»');
+      };
+      reader.readAsText(f, 'utf-8');
+    }
+    function clearThesisEditor() {
+      document.getElementById('thesisEditor').value = '';
+      updateThesisWordCount();
+      showToast('تم مسح المحرر');
+    }
+    function addApaRefRow() {
+      const row = document.createElement('div');
+      row.className = 'apa-ref-row grid grid-cols-1 md:grid-cols-12 gap-2';
+      row.innerHTML = '<input placeholder="المؤلف (مثال: بن عبد الله، هـ.)" class="md:col-span-3 bg-slate-950/70 border border-white/10 rounded-lg px-3 py-2 text-[11px] text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 apa-author">'
+        + '<input placeholder="السنة" class="md:col-span-1 bg-slate-950/70 border border-white/10 rounded-lg px-3 py-2 text-[11px] text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 apa-year" inputmode="numeric">'
+        + '<input placeholder="عنوان المرجع" class="md:col-span-4 bg-slate-950/70 border border-white/10 rounded-lg px-3 py-2 text-[11px] text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 apa-title">'
+        + '<input placeholder="الدورية / الناشر" class="md:col-span-3 bg-slate-950/70 border border-white/10 rounded-lg px-3 py-2 text-[11px] text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 apa-source">'
+        + '<button class="md:col-span-1 min-h-[38px] rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/30 text-xs transition" onclick="this.closest(\'.apa-ref-row\').remove()" aria-label="حذف المرجع">✕</button>';
+      document.getElementById('apaRefsList').appendChild(row);
+    }
+    function collectApaRefs() {
+      return Array.from(document.querySelectorAll('#apaRefsList .apa-ref-row')).map(row => ({
+        author: row.querySelector('.apa-author').value.trim(),
+        year: row.querySelector('.apa-year').value.trim(),
+        title: row.querySelector('.apa-title').value.trim(),
+        source: row.querySelector('.apa-source').value.trim()
+      })).filter(r => r.author || r.title)
+        .sort((a, b) => a.author.localeCompare(b.author, 'ar'))
+        .map(r => r.author + (r.year ? ' (' + r.year + ')' : ' (بلا تاريخ)') + '. ' + r.title + (r.source ? '. ' + r.source : '') + '.');
+    }
+    function buildThesisHtml() {
+      const title = document.getElementById('thesisTitle').value.trim() || 'مذكرة مترجمة — بدون عنوان';
+      const author = document.getElementById('thesisAuthor').value.trim();
+      const inst = document.getElementById('thesisInstitution').value.trim();
+      const body = document.getElementById('thesisEditor').value.trim();
+      const refs = collectApaRefs();
+      const d = new Date();
+      const dateStr = d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+      let html = '<div style="text-align:center;border-bottom:3px double #0f766e;padding-bottom:24px;margin-bottom:26px">'
+        + '<div style="font-size:13px;color:#0f766e;font-weight:bold;letter-spacing:1px">الجمهورية الجزائرية الديمقراطية الشعبية</div>'
+        + (inst ? '<div style="font-size:12px;color:#374151;margin-top:4px">' + escapeHtml(inst) + '</div>' : '')
+        + '<h1 style="font-size:26px;margin:18px 0 10px;color:#111827;line-height:1.6">' + escapeHtml(title) + '</h1>'
+        + (author ? '<p style="font-size:15px;color:#1f2937">الباحث: ' + escapeHtml(author) + '</p>' : '')
+        + '<p style="font-size:11px;color:#6b7280">' + dateStr + ' — أُعدّت بمساعدة منصة «الترجمة والتواصل دي زاد»</p>'
+        + '</div>';
+      html += body.split(/\n{2,}|\r?\n/).filter(p => p.trim()).map(p => '<p style="margin:0 0 12px;text-align:justify">' + escapeHtml(p.trim()) + '</p>').join('') || '<p style="color:#9ca3af">(المحتوى فارغ — أضف نصوصًا للمذكرة أولًا)</p>';
+      if (refs.length) {
+        html += '<h2 style="font-size:18px;border-bottom:2px solid #b91c1c;display:inline-block;padding-bottom:4px;margin:18px 0 12px;color:#111827">المراجع (APA 7)</h2>';
+        html += '<div>' + refs.map(r => '<p style="padding-left:2em;text-indent:-2em;margin:0 0 10px" dir="auto">' + escapeHtml(r) + '</p>').join('') + '</div>';
+      }
+      return { html, title, author, inst, refs, body };
+    }
+    function printThesis() {
+      const section = document.getElementById('printThesisSection');
+      section.innerHTML = buildThesisHtml().html;
+      section.classList.remove('hidden');
+      window.print();
+      section.classList.add('hidden');
+    }
+    function ensureDocxLib() {
+      if (window.docx) return Promise.resolve(true);
+      return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/docx@8.5.0/build/index.umd.js';
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+    async function exportThesisDocx() {
+      showToast('جاري تجهيز ملف Word…');
+      const ok = await ensureDocxLib();
+      if (!ok || !window.docx) { showToast('تعذر تحميل مكتبة Word — استخدم «PDF أكاديمي» بدلًا منها'); return; }
+      try {
+        const { Document, Packer, Paragraph, TextRun, AlignmentType } = window.docx;
+        const t = buildThesisHtml();
+        const children = [];
+        const center = (text, size, bold) => new Paragraph({ alignment: AlignmentType.CENTER, bidirectional: true, children: [new TextRun({ text, bold: !!bold, size, rtl: true })] });
+        children.push(center('الجمهورية الجزائرية الديمقراطية الشعبية', 26, true));
+        if (t.inst) children.push(center(t.inst, 20, false));
+        children.push(new Paragraph({ text: '', spacing: { after: 400 } }));
+        children.push(center(t.title, 40, true));
+        if (t.author) children.push(center('الباحث: ' + t.author, 24, false));
+        children.push(new Paragraph({ text: '', pageBreakBefore: true }));
+        t.body.split(/\n{2,}|\r?\n/).filter(p => p.trim()).forEach(p =>
+          children.push(new Paragraph({ bidirectional: true, spacing: { after: 200 }, children: [new TextRun({ text: p.trim(), size: 24, rtl: true })] }))
+        );
+        if (t.refs.length) {
+          children.push(new Paragraph({ bidirectional: true, spacing: { before: 400, after: 200 }, children: [new TextRun({ text: 'المراجع (APA 7)', bold: true, size: 28, rtl: true })] }));
+          t.refs.forEach(r => children.push(new Paragraph({ bidirectional: true, indent: { left: 720, hanging: 720 }, children: [new TextRun({ text: r, size: 22, rtl: true })] })));
+        }
+        const doc = new Document({ sections: [{ children }] });
+        const blob = await Packer.toBlob(doc);
+        triggerDownload(blob, 'thesis_apa.docx');
+        showToast('📥 تم تصدير ملف Word');
+      } catch (err) {
+        showToast('فشل تصدير DOCX: ' + (err && err.message ? err.message : err) + ' — جرّب «PDF أكاديمي»');
+      }
+    }
+
+    /* ============================================================
        المظهر (ليلي / نهاري) + لغة الواجهة (العربية / Français)
        ============================================================ */
     function applyTheme(t) {
@@ -1856,6 +2264,7 @@
       tabConversation: "Conversation en direct",
       tabOcr: "Scanner OCR",
       tabSports: "Livres sportifs et PDF",
+      tabGlossary: "Glossaire sportif",
       tabCoach: "Entraîneurs et joueurs",
       tabGeneral: "Traduction générale",
       tabEmergency: "Fiches d'urgence",
@@ -1898,6 +2307,9 @@
       if (convSel) convSel.addEventListener('change', updateConvTargetLabels);
       populateEmergencyLang();
       renderEmergencyCards();
+      renderGlossary();
+      const thesisEditorEl = document.getElementById('thesisEditor');
+      if (thesisEditorEl) thesisEditorEl.addEventListener('input', updateThesisWordCount);
       applyTheme((function(){ try { return localStorage.getItem('dz_theme') || 'dark'; } catch (e) { return 'dark'; } })());
       applyUiLang((function(){ try { return localStorage.getItem('dz_ui_lang') || 'ar'; } catch (e) { return 'ar'; } })());
     }
