@@ -118,6 +118,11 @@
           <span>📲</span> تثبيت على الجوال
         </button>
 
+        <!-- Settings Button -->
+        <button onclick="toggleSettingsModal()" title="إعدادات الترجمة (المزوّد والمفتاح)" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 text-xs font-black transition active:scale-95 flex items-center gap-1.5">
+          <span>⚙️</span> الإعدادات
+        </button>
+
         <!-- Developer Profile Badge -->
         <div class="flex items-center gap-2.5 p-1 pr-3 pl-2 rounded-2xl bg-slate-900/90 border border-emerald-500/40 shadow-md">
           <div class="text-right">
@@ -577,6 +582,67 @@
     </div>
   </div>
 
+  <!-- Settings Modal (إعدادات الترجمة: المزوّد والمفتاح) -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-emerald-500/40 text-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-emerald-300 flex items-center gap-2">⚙️ إعدادات الترجمة</h3>
+        <button onclick="toggleSettingsModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" aria-label="إغلاق الإعدادات">✕</button>
+      </div>
+
+      <p class="text-[11px] leading-5 text-amber-200/90 bg-amber-950/30 border border-amber-500/20 rounded-xl p-3">
+        🔒 مفتاحك يُحفظ في <strong>متصفحك فقط</strong> (localStorage) ولا يُرفع إلى GitHub ولا يُرسل إلا لمزود الترجمة الذي تختاره. المستودع عام — لا تكتب أي مفتاح داخل الكود أبدًا.
+      </p>
+
+      <div class="space-y-1.5">
+        <label for="settingsProvider" class="text-xs font-bold text-slate-300">مزود الترجمة:</label>
+        <select id="settingsProvider" onchange="onSettingsProviderChange()" class="select-dark w-full !text-sm !py-2.5">
+          <option value="mymemory">MyMemory — مجاني بدون مفتاح (الافتراضي)</option>
+          <option value="google">Google Cloud Translation — بمفتاح خاص (جودة عالية)</option>
+          <option value="libretranslate">LibreTranslate — خادم خاص/رسمي (مفتوح المصدر)</option>
+          <option value="deepl">DeepL — عبر Cloudflare Worker (الـ Proxy المرفق)</option>
+        </select>
+      </div>
+
+      <!-- Google Cloud Translation -->
+      <div id="settingsRowGoogle" class="hidden space-y-1.5">
+        <label for="googleKeyInput" class="text-xs font-bold text-slate-300">Google API Key:</label>
+        <input id="googleKeyInput" type="password" autocomplete="off" placeholder="AIza..." class="w-full bg-slate-950/70 border border-emerald-500/30 rounded-xl px-4 py-2.5 text-sm text-emerald-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-400">
+        <p class="text-[10px] text-slate-400">من Google Cloud Console → تفعيل <span dir="ltr">Cloud Translation API</span> → Credentials → API Key. <strong>مهم:</strong> قيّد المفتاح بنطاق موقعك (HTTP referrer) من نفس الصفحة.</p>
+      </div>
+
+      <!-- LibreTranslate -->
+      <div id="settingsRowLibre" class="hidden space-y-3">
+        <div class="space-y-1.5">
+          <label for="ltUrlInput" class="text-xs font-bold text-slate-300">رابط خادم LibreTranslate:</label>
+          <input id="ltUrlInput" type="url" autocomplete="off" placeholder="https://libretranslate.com" class="w-full bg-slate-950/70 border border-emerald-500/30 rounded-xl px-4 py-2.5 text-sm text-emerald-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-400" dir="ltr">
+        </div>
+        <div class="space-y-1.5">
+          <label for="ltKeyInput" class="text-xs font-bold text-slate-300">مفتاح API (إن كان الخادم يتطلب):</label>
+          <input id="ltKeyInput" type="password" autocomplete="off" placeholder="اتركه فارغًا للخوادم المفتوحة" class="w-full bg-slate-950/70 border border-emerald-500/30 rounded-xl px-4 py-2.5 text-sm text-emerald-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-400" dir="ltr">
+        </div>
+        <p class="text-[10px] text-slate-400">يمكنك استضافة LibreTranslate بنفسك (Docker) مجانًا بالكامل على خادم رخيص أو محليًا، بدون أي مفتاح.</p>
+      </div>
+
+      <!-- DeepL عبر Proxy -->
+      <div id="settingsRowDeepL" class="hidden space-y-1.5">
+        <label for="deeplProxyInput" class="text-xs font-bold text-slate-300">رابط الـ Proxy (Cloudflare Worker):</label>
+        <input id="deeplProxyInput" type="url" autocomplete="off" placeholder="https://deepl-proxy.<your-subdomain>.workers.dev" class="w-full bg-slate-950/70 border border-emerald-500/30 rounded-xl px-4 py-2.5 text-sm text-emerald-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-400" dir="ltr">
+        <p class="text-[10px] text-slate-400">DeepL لا يدعم النداء المباشر من المتصفح (لا CORS). انشر الـ Worker المرفق في المستودع (<span dir="ltr">worker/deepl-proxy.js</span>) وضع مفتاح DeepL داخله كـ Secret — راجع README قسم «DeepL».</p>
+      </div>
+
+      <p id="settingsStatus" class="text-[10px] text-slate-500">المزود الحالي: MyMemory (مجاني)</p>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button onclick="resetSettings()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/30 text-xs font-bold transition">مسح المفاتيح</button>
+        <div class="flex gap-2">
+          <button onclick="toggleSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">إغلاق</button>
+          <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-black shadow-lg transition active:scale-95">حفظ ✅</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="border-t border-white/10 bg-slate-950/80 py-4 px-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -606,19 +672,146 @@
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     /* ============================================================
-       محرك الترجمة الحقيقي — MyMemory Translation API (بدون مفتاح)
-       ملاحظة: الخدمة مجانية بحصة يومية محدودة لكل IP.
-       عند تجاوز الحصة أو انقطاع الشبكة تظهر رسالة خطأ واضحة.
+       محرك الترجمة — مزود قابل للتبديل (MyMemory / Google / LibreTranslate / DeepL)
+       المفاتيح تُحفظ في localStorage على جهاز المستخدم فقط — لا تُرفع إلى git.
        ============================================================ */
-    async function translateText(text, source, target) {
+    const SETTINGS_KEY = 'dz_translate_settings_v1';
+    const DEFAULT_SETTINGS = { provider: 'mymemory', googleKey: '', ltUrl: 'https://libretranslate.com', ltKey: '', deeplProxy: '' };
+
+    function loadSettings() {
+      try {
+        return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+      } catch (e) {
+        return Object.assign({}, DEFAULT_SETTINGS);
+      }
+    }
+
+    function persistSettings(s) {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); return true; }
+      catch (e) { return false; }
+    }
+
+    function decodeHtmlEntities(str) {
+      const t = document.createElement('textarea');
+      t.innerHTML = str;
+      return t.value;
+    }
+
+    async function myMemoryTranslate(text, source, target) {
       const q = encodeURIComponent(text);
       const url = `https://api.mymemory.translated.net/get?q=${q}&langpair=${source}|${target}`;
       const res = await fetch(url);
-      if (!res.ok) throw new Error('تعذر الوصول لخدمة الترجمة (HTTP ' + res.status + ')');
+      if (!res.ok) throw new Error('تعذر الوصول لخدمة MyMemory (HTTP ' + res.status + ')');
       const data = await res.json();
       const translated = data && data.responseData && data.responseData.translatedText;
       if (data.responseStatus === 200 && translated) return translated;
-      throw new Error((data && data.responseDetails) || 'رفضت خدمة الترجمة الطلب (قد تكون الحصة اليومية انتهت)');
+      throw new Error((data && data.responseDetails) || 'رفضت MyMemory الطلب (قد تكون الحصة اليومية المجانية انتهت)');
+    }
+
+    async function googleTranslate(text, source, target, s) {
+      if (!s.googleKey) throw new Error('مفتاح Google API غير مضبوط — اضغط ⚙️ الإعدادات');
+      const res = await fetch('https://translation.googleapis.com/language/translate/v2?key=' + encodeURIComponent(s.googleKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: text, source, target, format: 'text' })
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const msg = data && data.error && data.error.message ? data.error.message : ('Google HTTP ' + res.status);
+        throw new Error(msg);
+      }
+      const translated = data && data.data && data.data.translations && data.data.translations[0] && data.data.translations[0].translatedText;
+      if (!translated) throw new Error('استجابة غير متوقعة من Google Translate');
+      return decodeHtmlEntities(translated);
+    }
+
+    async function libreTranslate(text, source, target, s) {
+      const base = (s.ltUrl || 'https://libretranslate.com').replace(/\/+$/, '');
+      const body = { q: text, source, target, format: 'text' };
+      if (s.ltKey) body.api_key = s.ltKey;
+      const res = await fetch(base + '/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data && data.error) || ('LibreTranslate HTTP ' + res.status));
+      if (!data || !data.translatedText) throw new Error('استجابة غير متوقعة من LibreTranslate');
+      return data.translatedText;
+    }
+
+    async function deeplTranslate(text, source, target, s) {
+      if (!s.deeplProxy) throw new Error('DeepL يتطلب رابط Proxy — اضغط ⚙️ الإعدادات واضبطه');
+      const res = await fetch(s.deeplProxy, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, source_lang: source.toUpperCase(), target_lang: target.toUpperCase() })
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data && data.error) || ('DeepL Proxy HTTP ' + res.status));
+      if (data && data.translation) return data.translation;
+      if (data && data.translations && data.translations[0] && data.translations[0].text) return data.translations[0].text;
+      throw new Error('استجابة غير متوقعة من DeepL Proxy');
+    }
+
+    async function translateText(text, source, target) {
+      const s = loadSettings();
+      switch (s.provider) {
+        case 'google':         return googleTranslate(text, source, target, s);
+        case 'libretranslate': return libreTranslate(text, source, target, s);
+        case 'deepl':          return deeplTranslate(text, source, target, s);
+        default:               return myMemoryTranslate(text, source, target);
+      }
+    }
+
+    /* ---------- لوحة الإعدادات ---------- */
+    const PROVIDER_LABELS = { mymemory: 'MyMemory (مجاني)', google: 'Google Cloud Translation', libretranslate: 'LibreTranslate', deepl: 'DeepL (عبر Proxy)' };
+
+    function onSettingsProviderChange() {
+      const p = document.getElementById('settingsProvider').value;
+      document.getElementById('settingsRowGoogle').classList.toggle('hidden', p !== 'google');
+      document.getElementById('settingsRowLibre').classList.toggle('hidden', p !== 'libretranslate');
+      document.getElementById('settingsRowDeepL').classList.toggle('hidden', p !== 'deepl');
+      document.getElementById('settingsStatus').innerText = 'المزود الحالي: ' + (PROVIDER_LABELS[p] || p);
+    }
+
+    function fillSettingsForm(s) {
+      document.getElementById('settingsProvider').value = s.provider;
+      document.getElementById('googleKeyInput').value = s.googleKey || '';
+      document.getElementById('ltUrlInput').value = s.ltUrl || 'https://libretranslate.com';
+      document.getElementById('ltKeyInput').value = s.ltKey || '';
+      document.getElementById('deeplProxyInput').value = s.deeplProxy || '';
+      onSettingsProviderChange();
+    }
+
+    function toggleSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      const willShow = modal.classList.contains('hidden');
+      if (willShow) fillSettingsForm(loadSettings());
+      modal.classList.toggle('hidden');
+    }
+
+    function saveSettings() {
+      const s = {
+        provider: document.getElementById('settingsProvider').value,
+        googleKey: document.getElementById('googleKeyInput').value.trim(),
+        ltUrl: document.getElementById('ltUrlInput').value.trim() || 'https://libretranslate.com',
+        ltKey: document.getElementById('ltKeyInput').value.trim(),
+        deeplProxy: document.getElementById('deeplProxyInput').value.trim()
+      };
+      if (s.provider === 'google' && !s.googleKey) { showToast('ألصق مفتاح Google أولًا أو اختر MyMemory'); return; }
+      if (s.provider === 'deepl' && !s.deeplProxy) { showToast('أضف رابط الـ Proxy أولًا أو اختر MyMemory'); return; }
+      if (s.provider === 'libretranslate' && s.ltUrl && !/^https?:\/\//i.test(s.ltUrl)) { showToast('رابط الخادم يجب أن يبدأ بـ https://'); return; }
+      persistSettings(s);
+      document.getElementById('settingsStatus').innerText = 'المزود الحالي: ' + (PROVIDER_LABELS[s.provider] || s.provider);
+      showToast('✅ تم حفظ الإعدادات في متصفحك فقط');
+      toggleSettingsModal();
+    }
+
+    function resetSettings() {
+      try { localStorage.removeItem(SETTINGS_KEY); } catch (e) { /* تجاهل */ }
+      fillSettingsForm(Object.assign({}, DEFAULT_SETTINGS));
+      showToast('تمت إزالة المفاتيح والعودة إلى MyMemory المجاني');
     }
 
     /* ============================================================

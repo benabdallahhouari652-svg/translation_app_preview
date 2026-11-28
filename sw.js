@@ -1,5 +1,5 @@
-/* Service Worker — الترجمة والتواصل دي زاد 🇩🇿 */
-const CACHE_VERSION = 'dz-translate-v1';
+/* Service Worker — الترجمة والتواصل دي زاد 🇩🇿 (v2) */
+const CACHE_VERSION = 'dz-translate-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,8 +9,6 @@ const APP_SHELL = [
   './assets/apple-touch-icon.png',
   './assets/favicon-32.png'
 ];
-// طلبات لا يجوز تخزينها إطلاقًا (ترجمة حية / OCR)
-const NEVER_CACHE = ['mymemory.translated.net', 'api.mymemory', 'translate'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -33,14 +31,26 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
 
-  // خدمات الترجمة والـOCR يجب أن تذهب للشبكة دائمًا
-  if (NEVER_CACHE.some(h => url.hostname.includes(h) || url.pathname.includes(h))) {
-    event.respondWith(fetch(request));
-    return;
-  }
+  // MyMemory (النداء الوحيد GET للترجمة) — شبكة دائمًا، لا تُخزَّن
+  if (url.hostname === 'mymemory.translated.net') return;
 
-  // نفس النطاق: Cache First مع تحديث في الخلفية
   if (url.origin === self.location.origin) {
+    // الصفحة الرئيسية: Network First حتى تصل التحديثات فورًا، مع احتياطي دون اتصال
+    if (request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {
+      event.respondWith(
+        fetch(request)
+          .then(res => {
+            if (res && res.ok) {
+              const clone = res.clone();
+              caches.open(CACHE_VERSION).then(cache => cache.put(request, clone));
+            }
+            return res;
+          })
+          .catch(() => caches.match(request).then(c => c || caches.match('./index.html')))
+      );
+      return;
+    }
+    // بقية الأصول المحلية: Cache First مع تحديث في الخلفية
     event.respondWith(
       caches.match(request).then(cached => {
         const network = fetch(request).then(response => {
